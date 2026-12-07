@@ -43,9 +43,23 @@ function onProgress(p) {
   $('.cue').style.opacity = p < 0.04 ? 1 : 0;
 }
 
+// Free band (px from the stage top) for the open box: below the nav and clear of
+// the closing caption, whichever side of the screen the caption sits on.
+const navEl = $('.nav');
+const endChap = $('.chap.end');
+function safeArea() {
+  const h = $('.stage').clientHeight;
+  const navBottom = navEl.offsetHeight + 8;
+  const top = endChap.offsetTop;
+  const bottom = top + endChap.offsetHeight;
+  return (top + bottom) / 2 > h / 2
+    ? { top: navBottom, bottom: top - 8 }
+    : { top: Math.max(navBottom, bottom + 8), bottom: h - 12 };
+}
+
 if (gl) {
   try {
-    initStory({ canvas: $('#story-canvas'), section: story, mobile, staticMode: reduced, onProgress });
+    initStory({ canvas: $('#story-canvas'), section: story, mobile, staticMode: reduced, onProgress, safeArea });
   } catch (err) {
     console.error('3D story failed', err);
     gl = false;

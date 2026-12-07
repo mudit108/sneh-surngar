@@ -111,6 +111,7 @@ export function makeChest(mats, { seg = 10 } = {}) {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.9, D * 1.9), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, opacity: 0.7, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = -1.3;
+  shadow.userData.noFit = true; // camera fitting ignores the soft shadow
   group.add(shadow);
 
   // Body, walls, feet

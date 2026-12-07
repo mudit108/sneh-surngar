@@ -15,7 +15,10 @@ const MOLTEN = new THREE.Color(0xff9a3c);
 const GOLD = new THREE.Color(0xd9b25f);
 const CHEST_Y = -1.8;
 
-export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
+// Camera elevation for the box on portrait screens (about 35 degrees).
+const FIT_DIR = new THREE.Vector3(0, Math.sin(0.62), Math.cos(0.62));
+
+export function initStory({ canvas, section, mobile, staticMode, onProgress, safeArea }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -96,13 +99,62 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
   const target = new THREE.Vector3();
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 
+  let view = { w: 1, h: 1 };
+  let chestFit = null;
+
   function resize() {
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
+    view = { w, h };
     aspect = w / h;
     camera.aspect = aspect;
+    camera.clearViewOffset();
     camera.updateProjectionMatrix();
+    chestFit = aspect < 0.9 ? fitOpenChest(w, h) : null;
+  }
+
+  // Portrait screens: find the camera that fits the fully open box (lid included)
+  // inside the free band between the nav and the closing caption.
+  function fitOpenChest(w, h) {
+    const safe = safeArea?.();
+    if (!safe || safe.bottom - safe.top < 120) return null;
+    chest.group.position.y = CHEST_Y;
+    chest.hinge.rotation.x = -1.9;
+    chest.group.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    chest.group.children.forEach((c) => { if (!c.userData.noFit) box.expandByObject(c); });
+    const center = box.getCenter(new THREE.Vector3());
+    const corners = [];
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z));
+
+    const cam = new THREE.PerspectiveCamera(camera.fov, w / h, 0.1, 200);
+    const yHi = 1 - (2 * safe.top) / h;
+    const yLo = 1 - (2 * safe.bottom) / h;
+    const project = (d) => {
+      cam.position.copy(center).addScaledVector(FIT_DIR, d);
+      cam.lookAt(center);
+      cam.updateMatrixWorld();
+      let x = 0, ymin = Infinity, ymax = -Infinity;
+      const v = new THREE.Vector3();
+      for (const c of corners) {
+        v.copy(c).project(cam);
+        x = Math.max(x, Math.abs(v.x));
+        ymin = Math.min(ymin, v.y);
+        ymax = Math.max(ymax, v.y);
+      }
+      return { x, ymin, ymax };
+    };
+    let lo = 2, hi = 120;
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2;
+      const r = project(mid);
+      if (r.x <= 0.95 && r.ymax - r.ymin <= (yHi - yLo) * 0.97) hi = mid;
+      else lo = mid;
+    }
+    const r = project(hi);
+    const shift = (yHi + yLo) / 2 - (r.ymax + r.ymin) / 2; // in NDC, + = move image up
+    return { pos: center.clone().addScaledVector(FIT_DIR, hi), look: center, offsetPx: (shift * h) / 2 };
   }
 
   const slotWorld = SLOTS[0].clone().add(new THREE.Vector3(0, 0.52, 0)).setY(CHEST_Y + 0.52);
@@ -195,9 +247,18 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
     const offY = wide ? 0 : lerp(-0.85, 0, fa);
     pointer.sx += (pointer.x - pointer.sx) * 0.06;
     pointer.sy += (pointer.y - pointer.sy) * 0.06;
-    camera.position.set(offX + pointer.sx * 0.5, lerp(0.6, chestCamY, fa) + offY + pointer.sy * 0.3, lerp(distRing, chestCamZ, fa));
-    target.set(offX, lerp(0.45, chestLookY, fa) + offY, 0);
-    camera.lookAt(target);
+    if (chestFit) {
+      // Portrait: blend from the ring shot to the fitted box shot, shifting the
+      // image so the box sits centred in the band above the caption.
+      camera.position.set(pointer.sx * 0.3, 0.6 + offY, distRing).lerp(chestFit.pos, fa);
+      target.set(0, 0.45 + offY, 0).lerp(chestFit.look, fa);
+      camera.lookAt(target);
+      camera.setViewOffset(view.w, view.h, 0, chestFit.offsetPx * fa, view.w, view.h);
+    } else {
+      camera.position.set(offX + pointer.sx * 0.5, lerp(0.6, chestCamY, fa) + offY + pointer.sy * 0.3, lerp(distRing, chestCamZ, fa));
+      target.set(offX, lerp(0.45, chestLookY, fa) + offY, 0);
+      camera.lookAt(target);
+    }
     key.position.set(3, 6, 5);
     key.target.position.copy(ringRoot.position);
     key.target.updateMatrixWorld();
@@ -231,6 +292,8 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
   }
 
   new ResizeObserver(() => (staticMode ? renderStatic() : resize())).observe(canvas);
+  // Web fonts change the caption height, which changes the free band for the box.
+  document.fonts?.ready.then(() => (staticMode ? renderStatic() : resize()));
   window.addEventListener('pointermove', (ev) => {
     pointer.x = (ev.clientX / window.innerWidth - 0.5) * 2;
     pointer.y = -(ev.clientY / window.innerHeight - 0.5) * 2;

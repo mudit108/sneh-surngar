@@ -112,6 +112,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05}
   .chap{top:auto;bottom:70px;margin:0;max-width:calc(100% - 40px);padding:18px;background:linear-gradient(#07100d00,#07100dd9 35%)}
   .chap.hero{bottom:90px}
   .chap h2{font-size:1.9rem}
+  .chap.end{bottom:14px;padding-top:10px}
+  .chap.end h2{font-size:1.6rem;margin-bottom:0}
+  .chap.end h2+p{display:none}
+  .chap.end .eyebrow{margin-bottom:8px}
+  .chap.end .btn{margin-top:14px;padding:11px 20px}
   .rail{display:none}
   .cards{grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
   .card .body{padding:14px 14px 16px;gap:4px}
