@@ -35,7 +35,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05}
 .chap p:last-child{color:#d7d0c2;font-weight:300}
 .chap.hero h1{font-size:clamp(3.2rem,8vw,7.6rem);margin-bottom:18px}
 .chap.end .btn{margin-top:22px;pointer-events:auto}
-@media (min-width:761px){.chap.end{top:15%;margin-top:0}}
+@media (min-width:761px){.chap.end{top:15%;margin-top:0;max-width:min(340px,30vw)}}
 .eyebrow{font-size:.74rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
 .eyebrow.dark{color:var(--gold-ink)}
 .rail{position:absolute;right:clamp(14px,3vw,40px);top:50%;transform:translateY(-50%);list-style:none;padding:0;display:grid;gap:18px;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;text-align:right}

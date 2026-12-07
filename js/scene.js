@@ -30,7 +30,9 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
   key.position.set(3, 6, 5);
   const rim = new THREE.DirectionalLight(0x3de0a0, 0.8);
   rim.position.set(-5, 2, -4);
-  scene.add(key, rim);
+  const fill = new THREE.PointLight(0xffe2b0, 0, 14, 2);
+  fill.position.set(0, 1.6, 3.2);
+  scene.add(key, rim, fill);
 
   const mats = makeMats();
   mats.metal.transparent = true;
@@ -163,6 +165,7 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
 
     // Chest
     chest.group.visible = f > 0;
+    fill.intensity = 28 * ease(seg(f, 0.1, 0.5));
     chest.group.position.y = lerp(-9, CHEST_Y, easeOut(seg(f, 0, 0.3)));
     chest.hinge.rotation.x = -1.9 * ease(seg(f, 0.2, 0.5));
     chest.pops.forEach((pop, i) => pop.scale.setScalar(Math.max(0.0001, ease(seg(f, 0.6 + i * 0.08, 0.8 + i * 0.08)))));
