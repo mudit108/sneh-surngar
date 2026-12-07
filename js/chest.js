@@ -52,6 +52,37 @@ function shadowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+// Gold lettering for the satin lid lining: brand name above the mirror, message below.
+function lidLettering() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 660;
+  const x = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const draw = () => {
+    x.clearRect(0, 0, c.width, c.height);
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    const gold = x.createLinearGradient(0, 0, 0, 120);
+    gold.addColorStop(0, '#f3dc9a');
+    gold.addColorStop(1, '#a8801f');
+    x.fillStyle = gold;
+    x.shadowColor = 'rgba(80,50,0,.35)';
+    x.shadowBlur = 3;
+    x.shadowOffsetY = 2;
+    x.font = 'italic 500 96px "Cormorant Garamond", Georgia, serif';
+    x.fillText('Sneh Surngar', 512, 82);
+    x.font = 'italic 400 40px "Cormorant Garamond", Georgia, serif';
+    x.fillText('Made with sneh, worn with joy.', 512, 586);
+    tex.needsUpdate = true;
+  };
+  draw();
+  document.fonts?.load('italic 500 96px "Cormorant Garamond"').then(draw).catch(() => {});
+  return tex;
+}
+
 export function makeChest(mats, { seg = 10 } = {}) {
   const W = CHEST_W, D = CHEST_D;
   const group = new THREE.Group();
@@ -154,6 +185,13 @@ export function makeChest(mats, { seg = 10 } = {}) {
   hinge.add(rbox(W - 0.5, 0.08, D - 0.5, satin, 0, -0.035, D / 2, 0.03));
   hinge.add(rbox(2.7, 0.03, 1.6, mats.metal, 0, -0.08, D / 2, 0.015));
   hinge.add(rbox(2.5, 0.03, 1.4, mirror, 0, -0.1, D / 2, 0.01));
+  const letters = new THREE.Mesh(
+    new THREE.PlaneGeometry(W - 0.5, D - 0.5),
+    new THREE.MeshBasicMaterial({ map: lidLettering(), transparent: true, depthWrite: false })
+  );
+  letters.rotation.x = Math.PI / 2; // face down, reads upright when the lid is open
+  letters.position.set(0, -0.078, D / 2);
+  hinge.add(letters);
   group.add(hinge);
 
   // Display pieces in slots 1..3, each in a pop group so they can scale in.

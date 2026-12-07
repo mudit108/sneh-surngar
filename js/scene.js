@@ -185,14 +185,14 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
     // Camera: fit width, shift ring off-centre on wide screens for the text column
     const fa = ease(seg(f, 0, 0.5));
     const distRing = Math.max(8, 1.9 / (tan * aspect));
-    const distChest = Math.max(10, 3.1 / (tan * aspect));
+    const distChest = Math.max(11.6, 3.1 / (tan * aspect));
     const wide = aspect > 1.1;
     const offX = wide ? lerp(-1.15, -0.9, fa) : 0;
     const offY = wide ? 0 : lerp(-0.85, 0, fa);
     pointer.sx += (pointer.x - pointer.sx) * 0.06;
     pointer.sy += (pointer.y - pointer.sy) * 0.06;
     camera.position.set(offX + pointer.sx * 0.5, lerp(0.6, 4.2, fa) + offY + pointer.sy * 0.3, lerp(distRing, distChest, fa));
-    target.set(offX, lerp(0.45, -1.2, fa) + offY, 0);
+    target.set(offX, lerp(0.45, -0.55, fa) + offY, 0);
     camera.lookAt(target);
     key.position.set(3, 6, 5);
     key.target.position.copy(ringRoot.position);
