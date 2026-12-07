@@ -201,9 +201,12 @@ export function makeChest(mats, { seg = 10 } = {}) {
     [SLOTS[2], fit(makeEarrings(mats, { seg }), 1.2), 0.08],
     [SLOTS[3], fit(makeBracelet(mats, { seg }), 1.5), 0.1],
   ];
-  const pops = make.map(([slot, piece, y]) => {
+  const pops = make.map((entry) => {
+    const [slot, piece, y] = entry;
     const pop = new THREE.Group();
     pop.position.copy(slot).setY(y);
+    pop.userData.baseY = y;
+    pop.userData.slot = make.indexOf(entry) + 1;
     piece.rotation.x = -Math.PI / 2; // lay flat on the cushion
     pop.add(piece);
     pop.scale.setScalar(0.0001);
@@ -211,5 +214,15 @@ export function makeChest(mats, { seg = 10 } = {}) {
     return pop;
   });
 
-  return { group, hinge, pops };
+  // Invisible flat tap targets, one per tray, used when a tap misses the piece itself.
+  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+  const hits = SLOTS.map((s, i) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.3, 1.3), hitMat);
+    m.position.set(s.x, 0.12, s.z);
+    m.userData = { slot: i, noFit: true };
+    group.add(m);
+    return m;
+  });
+
+  return { group, hinge, pops, hits };
 }

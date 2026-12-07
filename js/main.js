@@ -59,7 +59,7 @@ function safeArea() {
 
 if (gl) {
   try {
-    initStory({ canvas: $('#story-canvas'), section: story, mobile, staticMode: reduced, onProgress, safeArea });
+    initStory({ canvas: $('#story-canvas'), section: story, mobile, staticMode: reduced, onProgress, safeArea, onPick });
   } catch (err) {
     console.error('3D story failed', err);
     gl = false;
@@ -86,22 +86,118 @@ grid.innerHTML = DESIGNS.map((d) => {
   </article>`;
 }).join('');
 
-// Render the product shots once the collection is close to view.
+// Product shots, rendered once and shared by the collection and the sheet.
+let shots = null;
+function ensureShots() {
+  if (shots || !gl) return shots;
+  try {
+    shots = renderThumbs(DESIGNS, mobile ? 420 : 560);
+    grid.querySelectorAll('.shot img').forEach((img, i) => { img.src = shots[i]; });
+  } catch (err) {
+    console.error('Product shots failed', err);
+    root.classList.add('no-shots');
+  }
+  return shots;
+}
 if (gl) {
   new IntersectionObserver(([en], obs) => {
     if (!en.isIntersecting) return;
     obs.disconnect();
-    try {
-      const urls = renderThumbs(DESIGNS, mobile ? 420 : 560);
-      grid.querySelectorAll('.shot img').forEach((img, i) => { img.src = urls[i]; });
-    } catch (err) {
-      console.error('Product shots failed', err);
-      root.classList.add('no-shots');
-    }
+    ensureShots();
   }, { rootMargin: '800px' }).observe(grid);
 } else {
   root.classList.add('no-shots');
 }
+
+// Liquid glass sheet: opens from the tapped piece (or a chip) with that category.
+const SLOT_TYPES = ['ring', 'necklace', 'earrings', 'bracelet'];
+const sheet = $('#sheet');
+const panel = $('.sheet-panel');
+const dim = $('.sheet-dim');
+let origin = { x: innerWidth / 2, y: innerHeight / 2 };
+let lastFocus = null;
+let openScrollY = 0;
+
+function morph(opening) {
+  const r = panel.getBoundingClientRect();
+  const dx = origin.x - (r.left + r.width / 2);
+  const dy = origin.y - (r.top + r.height / 2);
+  const drop = { transform: `translate(${dx}px, ${dy}px) scale(0.12)`, opacity: 0, borderRadius: '80px' };
+  const full = { transform: 'none', opacity: 1, borderRadius: getComputedStyle(panel).borderRadius };
+  if (reduced) return panel.animate(opening ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 160 });
+  // Fade only the dim layer: fading the sheet itself would switch off the glass blur.
+  dim.animate(opening ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: opening ? 300 : 260, fill: 'both' });
+  return panel.animate(opening ? [drop, full] : [full, drop], {
+    duration: opening ? 620 : 340,
+    easing: opening ? 'cubic-bezier(.18,1.25,.3,1)' : 'cubic-bezier(.5,0,.75,.4)',
+  });
+}
+
+function openSheet(type, x, y) {
+  const t = TYPES.find((k) => k.key === type);
+  const items = DESIGNS.map((d, i) => ({ d, i })).filter(({ d }) => d.type === type);
+  const imgs = ensureShots();
+  $('#sheet-kind').textContent = t.label;
+  $('#sheet-count').textContent = `${items.length} selected ${items.length === 1 ? 'piece' : 'pieces'}`;
+  $('#sheet-list').innerHTML = items.map(({ d, i }) => {
+    const finish = `${METALS[d.metal].label}, ${STONES[d.stone].label}`;
+    const msg = `Hi Sneh Surngar, I would like to enquire about ${d.name} (${t.one}, ${finish}).`;
+    const img = imgs?.[i] ? `<img src="${imgs[i]}" alt="${d.name}, ${t.one} in ${finish}">` : '';
+    return `<li class="tile">${img}<div class="info"><h3>${d.name}</h3><p>${finish}</p>
+      <a class="pill" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire</a></div></li>`;
+  }).join('');
+  origin = { x: x ?? innerWidth / 2, y: y ?? innerHeight / 2 };
+  lastFocus = document.activeElement;
+  openScrollY = scrollY;
+  sheet.hidden = false;
+  root.classList.add('sheet-open');
+  morph(true);
+  $('#sheet-close').focus({ preventScroll: true });
+}
+
+function closeSheet(then) {
+  if (sheet.hidden) return;
+  morph(false).finished.then(() => {
+    sheet.hidden = true;
+    dim.getAnimations().forEach((a) => a.cancel());
+    root.classList.remove('sheet-open');
+    lastFocus?.focus?.({ preventScroll: true });
+    then?.();
+  });
+}
+
+function onPick(slot, x, y) { openSheet(SLOT_TYPES[slot], x, y); }
+
+document.querySelectorAll('.chip[data-type]').forEach((b) => b.addEventListener('click', () => {
+  const r = b.getBoundingClientRect();
+  openSheet(b.dataset.type, r.left + r.width / 2, r.top + r.height / 2);
+}));
+$('#sheet-close').addEventListener('click', () => closeSheet());
+sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target === dim) closeSheet(); });
+$('#sheet-all').addEventListener('click', (e) => {
+  e.preventDefault();
+  closeSheet(() => $('#collection').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }));
+});
+document.addEventListener('keydown', (e) => {
+  if (sheet.hidden) return;
+  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Tab') { // keep focus inside the sheet
+    const f = [...panel.querySelectorAll('button, a[href]')];
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+addEventListener('scroll', () => { if (!sheet.hidden && Math.abs(scrollY - openScrollY) > 40) closeSheet(); }, { passive: true });
+
+// Light that follows the pointer across glass surfaces
+document.addEventListener('pointermove', (e) => {
+  const g = e.target.closest?.('.glass');
+  if (!g) return;
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  g.style.setProperty('--my', `${e.clientY - r.top}px`);
+}, { passive: true });
 
 // General enquiry links
 document.querySelectorAll('[data-wa]').forEach((a) => {

@@ -59,7 +59,13 @@
         <p class="eyebrow">04 Yours</p>
         <h2>Four trays. One promise.</h2>
         <p>Rings, necklaces, earrings and bracelets, packed with care.</p>
-        <a class="btn" href="#collection">See the collection</a>
+        <p class="tap">Tap a piece in the box, or choose</p>
+        <div class="chips">
+          <button type="button" class="glass chip" data-type="ring">Rings</button>
+          <button type="button" class="glass chip" data-type="necklace">Necklaces</button>
+          <button type="button" class="glass chip" data-type="earrings">Earrings</button>
+          <button type="button" class="glass chip" data-type="bracelet">Bracelets</button>
+        </div>
       </article>
     </div>
 
@@ -114,6 +120,23 @@
     <p class="fine">Pieces are artificial (imitation) jewellery with gold, rose gold or silver tone plating.</p>
   </div>
 </footer>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-dim"></div>
+  <section class="sheet-panel glass" role="dialog" aria-modal="true" aria-labelledby="sheet-kind">
+    <header class="sheet-head">
+      <div>
+        <p class="eyebrow" id="sheet-count"></p>
+        <h2 id="sheet-kind"></h2>
+      </div>
+      <button type="button" id="sheet-close" class="glass glass-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <ul id="sheet-list" class="sheet-list"></ul>
+    <a class="sheet-all" id="sheet-all" href="#collection">See all pieces</a>
+  </section>
+</div>
 
 <script type="module" src="js/main.js"></script>
 </body>

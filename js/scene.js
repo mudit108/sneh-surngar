@@ -18,7 +18,7 @@ const CHEST_Y = -1.8;
 // Camera elevation for the box on portrait screens (about 35 degrees).
 const FIT_DIR = new THREE.Vector3(0, Math.sin(0.62), Math.cos(0.62));
 
-export function initStory({ canvas, section, mobile, staticMode, onProgress, safeArea }) {
+export function initStory({ canvas, section, mobile, staticMode, onProgress, safeArea, onPick }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -45,6 +45,7 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
   const { band, gem, claws, shoulders, gemY, gemR } = ring.userData;
   const ringRoot = new THREE.Group();
   ringRoot.add(ring);
+  ringRoot.userData.slot = 0;
   scene.add(ringRoot);
 
   const sketchMat = new THREE.LineBasicMaterial({ color: 0xf0d089, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -157,6 +158,11 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
     return { pos: center.clone().addScaledVector(FIT_DIR, hi), look: center, offsetPx: (shift * h) / 2 };
   }
 
+  // Tray picking: pieces lift when hovered (mouse) or tapped (touch).
+  const lift = [0, 0, 0, 0];
+  let hovered = -1;
+  let pickReady = false;
+
   const slotWorld = SLOTS[0].clone().add(new THREE.Vector3(0, 0.52, 0)).setY(CHEST_Y + 0.52);
 
   // Four stages: sketch 0-.18 | mould + plate .18-.42 | set + shine .42-.64 | box .64-1
@@ -219,7 +225,14 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
     fill.intensity = 28 * ease(seg(f, 0.1, 0.5));
     chest.group.position.y = lerp(-9, CHEST_Y, easeOut(seg(f, 0, 0.3)));
     chest.hinge.rotation.x = -1.9 * ease(seg(f, 0.2, 0.5));
-    chest.pops.forEach((pop, i) => pop.scale.setScalar(Math.max(0.0001, ease(seg(f, 0.6 + i * 0.08, 0.8 + i * 0.08)))));
+    pickReady = f > 0.97;
+    for (let i = 0; i < 4; i++) lift[i] += ((pickReady && i === hovered ? 1 : 0) - lift[i]) * 0.18;
+    chest.pops.forEach((pop, i) => {
+      const grow = Math.max(0.0001, ease(seg(f, 0.6 + i * 0.08, 0.8 + i * 0.08)));
+      pop.scale.setScalar(grow * (1 + 0.06 * lift[i + 1]));
+      pop.position.y = pop.userData.baseY + lift[i + 1] * 0.16;
+    });
+    ringRoot.position.y += lift[0] * 0.16;
 
     // Glow and sparkles
     const flash = Math.max(0, 1 - Math.abs(p - 0.52) / 0.04);
@@ -298,6 +311,35 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
     pointer.x = (ev.clientX / window.innerWidth - 0.5) * 2;
     pointer.y = -(ev.clientY / window.innerHeight - 0.5) * 2;
   }, { passive: true });
+
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  function hitTest(ev) {
+    if (!pickReady) return -1;
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    // The pieces themselves first (so a tall ring is not mistaken for the tray
+    // behind it), then the flat tray targets.
+    const slotOf = (o) => { while (o && o.userData.slot === undefined) o = o.parent; return o ? o.userData.slot : -1; };
+    const piece = ray.intersectObjects([ring, ...chest.pops], true)[0];
+    if (piece) return slotOf(piece.object);
+    const tray = ray.intersectObjects(chest.hits, false)[0];
+    return tray ? tray.object.userData.slot : -1;
+  }
+  canvas.addEventListener('pointermove', (ev) => {
+    if (ev.pointerType !== 'mouse') return;
+    hovered = hitTest(ev);
+    canvas.style.cursor = hovered >= 0 ? 'pointer' : '';
+  });
+  canvas.addEventListener('pointerleave', () => { hovered = -1; canvas.style.cursor = ''; });
+  canvas.addEventListener('click', (ev) => {
+    const slot = hitTest(ev);
+    if (slot < 0) return;
+    hovered = slot; // brief lift as tap feedback on touch screens
+    setTimeout(() => { if (hovered === slot) hovered = -1; }, 450);
+    onPick?.(slot, ev.clientX, ev.clientY);
+  });
 
   if (staticMode) {
     renderStatic();
