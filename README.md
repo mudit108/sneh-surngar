@@ -13,7 +13,7 @@ Open http://localhost:4174 (ES modules need a server; `file://` will not work). 
 - `index.html`: markup and chapter copy. `css/site.css`: styles.
 - `js/data.js`: brand, WhatsApp number (placeholder), metals, stones, designs.
 - `js/jewels.js`: procedural ring, necklace, earrings, bracelet.
-- `js/chest.js`: the jewellery box. `js/scene.js`: the pinned story in 4 stages (sketch, mould and plate, set and shine, box).
+- `js/chest.js`: the ribbon-tied gift box (unties, then the lid opens). `js/scene.js`: the pinned story in 4 stages (sketch, mould and plate, set and shine, box).
 - `js/thumbs.js`: renders each selected piece in 3D as its card image. `js/main.js`: wiring.
 - Selected pieces live in `DESIGNS` in `js/data.js`.
 

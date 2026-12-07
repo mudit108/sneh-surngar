@@ -122,6 +122,7 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
     if (!safe || safe.bottom - safe.top < 120) return null;
     chest.group.position.y = CHEST_Y;
     chest.hinge.rotation.x = -1.9;
+    chest.untie(1);
     chest.group.updateMatrixWorld(true);
     const box = new THREE.Box3();
     chest.group.children.forEach((c) => { if (!c.userData.noFit) box.expandByObject(c); });
@@ -212,7 +213,7 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
     const yaw = 0.5 + Math.min(p, 0.64) * 2.2 + ease(e) * Math.PI * 2;
     ringRoot.rotation.set(0.12 * (1 - f), yaw, 0);
     const bob = Math.sin(t * 1.4) * 0.04 * (1 - f);
-    const fly = ease(seg(f, 0.4, 0.75));
+    const fly = ease(seg(f, 0.46, 0.78));
     ringRoot.position.set(
       lerp(0, slotWorld.x, fly),
       lerp(0, slotWorld.y, fly) + Math.sin(e * Math.PI) * 0.3 + Math.sin(fly * Math.PI) * 1.2 + bob,
@@ -223,8 +224,10 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
     // Chest
     chest.group.visible = f > 0;
     fill.intensity = 28 * ease(seg(f, 0.1, 0.5));
-    chest.group.position.y = lerp(-9, CHEST_Y, easeOut(seg(f, 0, 0.3)));
-    chest.hinge.rotation.x = -1.9 * ease(seg(f, 0.2, 0.5));
+    // The box rises closed and tied, the bow unties, then the lid lifts.
+    chest.group.position.y = lerp(-9, CHEST_Y, easeOut(seg(f, 0, 0.24)));
+    chest.untie(seg(f, 0.22, 0.38));
+    chest.hinge.rotation.x = -1.9 * ease(seg(f, 0.36, 0.58));
     pickReady = f > 0.97;
     for (let i = 0; i < 4; i++) lift[i] += ((pickReady && i === hovered ? 1 : 0) - lift[i]) * 0.18;
     chest.pops.forEach((pop, i) => {
