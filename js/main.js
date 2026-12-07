@@ -1,6 +1,6 @@
 import { METALS, STONES, TYPES, DESIGNS, STAGES, waLink } from './data.js';
 import { initStory } from './scene.js';
-import { initViewer } from './viewer.js';
+import { renderThumbs } from './thumbs.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const root = document.documentElement;
@@ -27,6 +27,7 @@ const chapters = [...document.querySelectorAll('.chap')].map((el) => ({ el, a: +
 const rail = $('#rail');
 rail.innerHTML = STAGES.map(([name]) => `<li><span></span>${name}</li>`).join('');
 const dots = [...rail.children];
+const boxStart = STAGES[STAGES.length - 1][1];
 
 function onProgress(p) {
   for (const { el, a, b } of chapters) {
@@ -38,7 +39,7 @@ function onProgress(p) {
   let active = 0;
   STAGES.forEach(([, s], i) => { if (p >= s) active = i; });
   dots.forEach((d, i) => d.classList.toggle('on', i === active));
-  story.style.setProperty('--f', clamp((p - 0.8) / 0.2).toFixed(3));
+  story.style.setProperty('--f', clamp((p - boxStart) / (1 - boxStart)).toFixed(3));
   $('.cue').style.opacity = p < 0.04 ? 1 : 0;
 }
 
@@ -53,57 +54,40 @@ if (gl) {
   }
 }
 
-// Collection: viewer, tabs, swatches, enquiry link
-const view = gl ? initViewer({ canvas: $('#viewer'), mobile }) : null;
-const state = { type: 'ring', metal: 'gold', stone: 'clear' };
-const tabs = $('#tabs');
-const metals = $('#metals');
-const stones = $('#stones');
-
-tabs.innerHTML = TYPES.map((t) => `<button type="button" data-k="${t.key}">${t.label}</button>`).join('');
-metals.innerHTML = Object.entries(METALS).map(([k, m]) => `<button type="button" data-k="${k}" title="${m.label}" aria-label="${m.label}" style="--c:${m.css}"></button>`).join('');
-stones.innerHTML = Object.entries(STONES).map(([k, s]) => `<button type="button" data-k="${k}" title="${s.label}" aria-label="${s.label}" style="--c:${s.css}"></button>`).join('');
-
-function sync() {
-  view?.set(state);
-  for (const [box, key] of [[tabs, 'type'], [metals, 'metal'], [stones, 'stone']]) {
-    [...box.children].forEach((b) => b.classList.toggle('on', b.dataset.k === state[key]));
-  }
-  const t = TYPES.find((x) => x.key === state.type);
-  $('#pick').textContent = `${METALS[state.metal].label}, ${STONES[state.stone].label}`;
-  $('#enq').href = waLink(`Hi Sneh Surngar, I would like to enquire about a ${t.one} in ${METALS[state.metal].label} with ${STONES[state.stone].label} stones.`);
-}
-for (const [box, key] of [[tabs, 'type'], [metals, 'metal'], [stones, 'stone']]) {
-  box.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    state[key] = b.dataset.k;
-    sync();
-  });
-}
-
-// Signature designs
-$('#designs').innerHTML = DESIGNS.map((d, i) => {
+// Selected pieces
+const grid = $('#designs');
+grid.innerHTML = DESIGNS.map((d) => {
   const t = TYPES.find((x) => x.key === d.type);
-  const msg = `Hi Sneh Surngar, I would like to enquire about ${d.name} (${t.one}, ${METALS[d.metal].label}, ${STONES[d.stone].label}).`;
+  const finish = `${METALS[d.metal].label}, ${STONES[d.stone].label}`;
+  const msg = `Hi Sneh Surngar, I would like to enquire about ${d.name} (${t.one}, ${finish}).`;
   return `<article class="card rv">
-    <div class="chips"><i style="--c:${METALS[d.metal].css}"></i><i style="--c:${STONES[d.stone].css}"></i></div>
-    <p class="kind">${t.label.replace(/s$/, '')}</p>
-    <h3>${d.name}</h3>
-    <p>${d.line}</p>
-    <div class="row"><button type="button" class="link" data-i="${i}">See it in 3D</button>
-    <a class="link" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire</a></div>
+    <figure class="shot"><img alt="${d.name}, ${t.one} in ${finish}" width="560" height="560"></figure>
+    <div class="body">
+      <p class="kind">${t.label.replace(/s$/, '')}</p>
+      <h3>${d.name}</h3>
+      <p>${d.line}</p>
+      <p class="finish"><i style="--c:${METALS[d.metal].css}"></i><i style="--c:${STONES[d.stone].css}"></i>${finish}</p>
+      <a class="btn dark sm" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire</a>
+    </div>
   </article>`;
 }).join('');
-$('#designs').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-i]');
-  if (!b) return;
-  const d = DESIGNS[+b.dataset.i];
-  Object.assign(state, { type: d.type, metal: d.metal, stone: d.stone });
-  sync();
-  $('#studio').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-});
-sync();
+
+// Render the product shots once the collection is close to view.
+if (gl) {
+  new IntersectionObserver(([en], obs) => {
+    if (!en.isIntersecting) return;
+    obs.disconnect();
+    try {
+      const urls = renderThumbs(DESIGNS, mobile ? 420 : 560);
+      grid.querySelectorAll('.shot img').forEach((img, i) => { img.src = urls[i]; });
+    } catch (err) {
+      console.error('Product shots failed', err);
+      root.classList.add('no-shots');
+    }
+  }, { rootMargin: '800px' }).observe(grid);
+} else {
+  root.classList.add('no-shots');
+}
 
 // General enquiry links
 document.querySelectorAll('[data-wa]').forEach((a) => {
@@ -118,5 +102,4 @@ const io = new IntersectionObserver((es) => es.forEach((e) => {
 }), { threshold: 0.15 });
 document.querySelectorAll('.rv').forEach((el) => io.observe(el));
 
-if (reduced || !gl) onProgress(0.8);
-else onProgress(0);
+onProgress(reduced || !gl ? 1 : 0);

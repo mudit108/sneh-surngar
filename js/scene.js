@@ -1,6 +1,5 @@
 // The pinned story scene. One number drives everything: progress p in 0..1.
-//   0-.18 sketch | .18-.34 mould | .34-.50 plating | .50-.66 setting
-//   .66-.80 finish | .80-1 jewel chest
+//   0-.18 sketch | .18-.42 mould + plate | .42-.64 set + shine | .64-1 jewel box
 import * as THREE from 'three';
 import { makeEnv, makeMats, makeRing, glowTexture, starTexture } from './jewels.js';
 import { makeChest, SLOTS } from './chest.js';
@@ -106,21 +105,21 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
     camera.updateProjectionMatrix();
   }
 
-  const tmpC = new THREE.Color();
   const slotWorld = SLOTS[0].clone().add(new THREE.Vector3(0, 0.52, 0)).setY(CHEST_Y + 0.52);
 
+  // Four stages: sketch 0-.18 | mould + plate .18-.42 | set + shine .42-.64 | box .64-1
   function apply(p, t) {
-    const sk = seg(p, 0, 0.18);
+    const sk = seg(p, 0, 0.16);
     draw(bandLines, ease(clamp(sk * 2)));
     draw(gemLines, ease(clamp(sk * 2 - 1)));
-    sketchMat.opacity = lerp(1, 0.3, seg(p, 0.2, 0.34)) * (1 - seg(p, 0.5, 0.6));
+    sketchMat.opacity = lerp(1, 0.3, seg(p, 0.18, 0.28)) * (1 - seg(p, 0.42, 0.5));
     sketch.visible = sketchMat.opacity > 0.01;
 
     // Mould + plating on the band
-    const bandA = seg(p, 0.18, 0.3);
+    const bandA = seg(p, 0.18, 0.26);
     band.visible = bandA > 0;
     mats.metal.opacity = bandA;
-    const plate = seg(p, 0.34, 0.5);
+    const plate = seg(p, 0.26, 0.4);
     if (plate < 0.5) {
       const k = plate * 2;
       mats.metal.color.copy(CLAY).lerp(MOLTEN, k);
@@ -137,8 +136,8 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
     mats.metal.emissive.setHex(0xff5a10);
 
     // Setting: stone drops in, claws close
-    const d = seg(p, 0.5, 0.62);
-    const c = seg(p, 0.6, 0.68);
+    const d = seg(p, 0.42, 0.52);
+    const c = seg(p, 0.5, 0.56);
     gem.visible = d > 0;
     gem.position.y = gemY + (1 - easeOut(d)) * 2.4;
     gem.scale.setScalar(gemR * lerp(0.2, 1, easeOut(d)));
@@ -147,12 +146,12 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
       cl.parent.visible = d > 0;
       cl.rotation.z = -(1 - ease(c)) * 0.7;
     });
-    shoulders.visible = p > 0.62;
+    shoulders.visible = p > 0.52;
 
-    // Finish: lift and spin
-    const e = seg(p, 0.66, 0.8);
-    const f = seg(p, 0.8, 1);
-    const yaw = 0.5 + Math.min(p, 0.8) * 2.2 + ease(e) * Math.PI * 2;
+    // Shine: lift and spin, then into the box
+    const e = seg(p, 0.54, 0.64);
+    const f = seg(p, 0.64, 1);
+    const yaw = 0.5 + Math.min(p, 0.64) * 2.2 + ease(e) * Math.PI * 2;
     ringRoot.rotation.set(0.12 * (1 - f), yaw, 0);
     const bob = Math.sin(t * 1.4) * 0.04 * (1 - f);
     const fly = ease(seg(f, 0.4, 0.75));
@@ -171,28 +170,33 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
     chest.pops.forEach((pop, i) => pop.scale.setScalar(Math.max(0.0001, ease(seg(f, 0.6 + i * 0.08, 0.8 + i * 0.08)))));
 
     // Glow and sparkles
-    const flash = Math.max(0, 1 - Math.abs(p - 0.62) / 0.04);
-    glow.material.opacity = (0.04 + 0.16 * seg(p, 0.3, 0.5) + flash * 0.5 + 0.14 * seg(p, 0.66, 0.8)) * (1 - 0.5 * f);
+    const flash = Math.max(0, 1 - Math.abs(p - 0.52) / 0.04);
+    glow.material.opacity = (0.04 + 0.16 * seg(p, 0.26, 0.4) + flash * 0.5 + 0.14 * seg(p, 0.54, 0.64)) * (1 - 0.5 * f);
     glow.scale.setScalar(lerp(5, 9, f));
     glow.position.copy(ringRoot.position).setZ(-1);
-    sparkMat.opacity = clamp(seg(p, 0.6, 0.68) * 0.9 + flash) * (0.5 + 0.5 * Math.sin(t * 3));
+    sparkMat.opacity = clamp(seg(p, 0.5, 0.56) * 0.9 + flash) * (0.5 + 0.5 * Math.sin(t * 3));
     sparkMat.size = 0.2 + 0.12 * Math.sin(t * 2.2);
     sparkles.position.lerpVectors(new THREE.Vector3(), new THREE.Vector3(0, CHEST_Y + 1, 0), ease(seg(f, 0.2, 0.6)));
     sparkles.scale.setScalar(lerp(1, 2, f));
     sparkles.rotation.y = t * 0.3;
     dust.rotation.y = t * 0.02;
 
-    // Camera: fit width, shift ring off-centre on wide screens for the text column
+    // Camera. Wide screens: ring sits right of the text column.
+    // Portrait phones: the box gets a higher, closer camera so it fills the screen.
     const fa = ease(seg(f, 0, 0.5));
-    const distRing = Math.max(8, 1.9 / (tan * aspect));
-    const distChest = Math.max(11.6, 3.1 / (tan * aspect));
+    const portrait = aspect < 0.9;
     const wide = aspect > 1.1;
+    const distRing = Math.max(8, 1.9 / (tan * aspect));
+    const distChest = portrait ? 2.85 / (tan * aspect) : Math.max(11.6, 3.1 / (tan * aspect));
+    const chestCamY = portrait ? distChest * 0.62 : 4.2;
+    const chestCamZ = portrait ? distChest * 0.82 : distChest;
+    const chestLookY = portrait ? -2.6 : -0.55;
     const offX = wide ? lerp(-1.15, -0.9, fa) : 0;
     const offY = wide ? 0 : lerp(-0.85, 0, fa);
     pointer.sx += (pointer.x - pointer.sx) * 0.06;
     pointer.sy += (pointer.y - pointer.sy) * 0.06;
-    camera.position.set(offX + pointer.sx * 0.5, lerp(0.6, 4.2, fa) + offY + pointer.sy * 0.3, lerp(distRing, distChest, fa));
-    target.set(offX, lerp(0.45, -0.55, fa) + offY, 0);
+    camera.position.set(offX + pointer.sx * 0.5, lerp(0.6, chestCamY, fa) + offY + pointer.sy * 0.3, lerp(distRing, chestCamZ, fa));
+    target.set(offX, lerp(0.45, chestLookY, fa) + offY, 0);
     camera.lookAt(target);
     key.position.set(3, 6, 5);
     key.target.position.copy(ringRoot.position);
@@ -222,7 +226,7 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
 
   function renderStatic() {
     resize();
-    apply(0.76, 1);
+    apply(0.62, 1);
     renderer.render(scene, camera);
   }
 

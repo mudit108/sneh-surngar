@@ -37,11 +37,9 @@ export const DESIGNS = [
 // Story stages: [label, start progress]
 export const STAGES = [
   ['Sketch', 0],
-  ['Mould', 0.18],
-  ['Plating', 0.34],
-  ['Setting', 0.5],
-  ['Finish', 0.66],
-  ['Yours', 0.8],
+  ['Mould and plate', 0.18],
+  ['Set and shine', 0.42],
+  ['Yours', 0.64],
 ];
 
 export const waLink = (text) =>
