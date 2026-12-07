@@ -216,7 +216,9 @@ export function makeChest(mats, { seg = 10 } = {}) {
   hinge.position.set(0, RIM, -D / 2);
   const lidW = W + 2 * O, lidD = D + 2 * O;
   hinge.add(rbox(lidW, LH, lidD, paper, 0, LH / 2, D / 2, 0.03));
-  hinge.add(box(lidW + 0.012, 0.03, lidD + 0.012, mats.metal, 0, 0.015, D / 2)); // foil lip
+  // gold foil lip round the lid's lower edge
+  for (const sz of [-1, 1]) hinge.add(box(lidW + 0.012, 0.03, 0.02, mats.metal, 0, 0.015, D / 2 + sz * (lidD / 2 - 0.004)));
+  for (const sx of [-1, 1]) hinge.add(box(0.02, 0.03, lidD + 0.012, mats.metal, sx * (lidW / 2 - 0.004), 0.015, D / 2));
 
   // Satin ribbon: a cross on the lid running down its four sides, tied in a bow
   const RW = 0.4, rt = 0.012, top = LH + rt / 2;
@@ -259,7 +261,7 @@ export function makeChest(mats, { seg = 10 } = {}) {
   };
 
   // satin lining with a framed mirror on the underside
-  hinge.add(rbox(W - 0.4, 0.08, D - 0.4, satin, 0, -0.035, D / 2, 0.03));
+  hinge.add(rbox(lidW - 0.12, 0.08, lidD - 0.12, satin, 0, -0.035, D / 2, 0.03));
   hinge.add(rbox(2.7, 0.03, 1.6, mats.metal, 0, -0.08, D / 2, 0.015));
   hinge.add(rbox(2.5, 0.03, 1.4, mirror, 0, -0.1, D / 2, 0.01));
   const letters = new THREE.Mesh(

@@ -16,7 +16,9 @@ const GOLD = new THREE.Color(0xd9b25f);
 const CHEST_Y = -1.8;
 
 // Camera elevation for the box on portrait screens (about 35 degrees).
-const FIT_DIR = new THREE.Vector3(0, Math.sin(0.62), Math.cos(0.62));
+// Camera elevation over the open box: high enough to look down into the trays.
+const BOX_ELEV = 0.8; // radians, about 46 degrees
+const FIT_DIR = new THREE.Vector3(0, Math.sin(BOX_ELEV), Math.cos(BOX_ELEV));
 
 export function initStory({ canvas, section, mobile, staticMode, onProgress, safeArea, onPick }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true, powerPreference: 'high-performance' });
@@ -255,10 +257,10 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
     const portrait = aspect < 0.9;
     const wide = aspect > 1.1;
     const distRing = Math.max(8, 1.9 / (tan * aspect));
-    const distChest = portrait ? 2.85 / (tan * aspect) : Math.max(11.6, 3.1 / (tan * aspect));
-    const chestCamY = portrait ? distChest * 0.62 : 4.2;
-    const chestCamZ = portrait ? distChest * 0.82 : distChest;
-    const chestLookY = portrait ? -2.6 : -0.55;
+    const distChest = portrait ? 2.85 / (tan * aspect) : Math.max(13, 3.4 / (tan * aspect));
+    const chestLookY = portrait ? -2.6 : 0.1;
+    const chestCamY = portrait ? distChest * 0.62 : chestLookY + distChest * Math.sin(BOX_ELEV);
+    const chestCamZ = portrait ? distChest * 0.82 : distChest * Math.cos(BOX_ELEV);
     const offX = wide ? lerp(-1.15, -0.9, fa) : 0;
     const offY = wide ? 0 : lerp(-0.85, 0, fa);
     pointer.sx += (pointer.x - pointer.sx) * 0.06;
