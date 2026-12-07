@@ -1,0 +1,246 @@
+// The pinned story scene. One number drives everything: progress p in 0..1.
+//   0-.18 sketch | .18-.34 mould | .34-.50 plating | .50-.66 setting
+//   .66-.80 finish | .80-1 jewel chest
+import * as THREE from 'three';
+import { makeEnv, makeMats, makeRing, glowTexture, starTexture } from './jewels.js';
+import { makeChest, SLOTS } from './chest.js';
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = (t) => t * t * (3 - 2 * t);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const CLAY = new THREE.Color(0x8b8278);
+const MOLTEN = new THREE.Color(0xff9a3c);
+const GOLD = new THREE.Color(0xd9b25f);
+const CHEST_Y = -1.8;
+
+export function initStory({ canvas, section, mobile, staticMode, onProgress }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  scene.environment = makeEnv(renderer);
+  const camera = new THREE.PerspectiveCamera(mobile ? 42 : 35, 1, 0.1, 100);
+
+  const key = new THREE.SpotLight(0xfff0d0, 120, 30, 0.6, 0.6, 2);
+  key.position.set(3, 6, 5);
+  const rim = new THREE.DirectionalLight(0x3de0a0, 0.8);
+  rim.position.set(-5, 2, -4);
+  scene.add(key, rim);
+
+  const mats = makeMats();
+  mats.metal.transparent = true;
+  const quality = { seg: mobile ? 6 : 10 };
+
+  // Ring and its sketch
+  const ring = makeRing(mats, quality);
+  const { band, gem, claws, shoulders, gemY, gemR } = ring.userData;
+  const ringRoot = new THREE.Group();
+  ringRoot.add(ring);
+  scene.add(ringRoot);
+
+  const sketchMat = new THREE.LineBasicMaterial({ color: 0xf0d089, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const bandLines = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.TorusGeometry(1, 0.12, 8, 44)), sketchMat);
+  const gemLines = new THREE.LineSegments(new THREE.EdgesGeometry(gem.geometry), sketchMat);
+  gemLines.scale.setScalar(gemR);
+  gemLines.position.y = gemY;
+  const sketch = new THREE.Group();
+  sketch.add(bandLines, gemLines);
+  ringRoot.add(sketch);
+  const draw = (lines, f) => {
+    const n = lines.geometry.attributes.position.count;
+    lines.geometry.setDrawRange(0, Math.floor((n * f) / 2) * 2);
+  };
+
+  // Glow, sparkles, dust
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffc870, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }));
+  glow.position.z = -1;
+  scene.add(glow);
+
+  const sparkN = mobile ? 70 : 140;
+  const sp = new Float32Array(sparkN * 3);
+  for (let i = 0; i < sparkN; i++) {
+    const r = 1.2 + Math.random() * 1.4;
+    const a = Math.random() * Math.PI * 2;
+    const b = Math.acos(2 * Math.random() - 1);
+    sp.set([r * Math.sin(b) * Math.cos(a), r * Math.cos(b), r * Math.sin(b) * Math.sin(a)], i * 3);
+  }
+  const sparkGeo = new THREE.BufferGeometry();
+  sparkGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const sparkMat = new THREE.PointsMaterial({ map: starTexture(), size: 0.28, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffe9b8 });
+  const sparkles = new THREE.Points(sparkGeo, sparkMat);
+  scene.add(sparkles);
+
+  const dustN = mobile ? 90 : 220;
+  const dp = new Float32Array(dustN * 3);
+  for (let i = 0; i < dustN; i++) dp.set([(Math.random() - 0.5) * 16, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 8 - 1], i * 3);
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.03, color: 0xf5d9a0, transparent: true, opacity: 0.5, depthWrite: false }));
+  scene.add(dust);
+
+  // Chest
+  const chest = makeChest(mats, quality);
+  chest.group.position.y = -9;
+  chest.group.visible = false;
+  scene.add(chest.group);
+
+  // Layout / camera
+  let aspect = 1;
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  const target = new THREE.Vector3();
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+
+  function resize() {
+    const w = canvas.clientWidth || 1;
+    const h = canvas.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    aspect = w / h;
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+  }
+
+  const tmpC = new THREE.Color();
+  const slotWorld = SLOTS[0].clone().add(new THREE.Vector3(0, 0.52, 0)).setY(CHEST_Y + 0.52);
+
+  function apply(p, t) {
+    const sk = seg(p, 0, 0.18);
+    draw(bandLines, ease(clamp(sk * 2)));
+    draw(gemLines, ease(clamp(sk * 2 - 1)));
+    sketchMat.opacity = lerp(1, 0.3, seg(p, 0.2, 0.34)) * (1 - seg(p, 0.5, 0.6));
+    sketch.visible = sketchMat.opacity > 0.01;
+
+    // Mould + plating on the band
+    const bandA = seg(p, 0.18, 0.3);
+    band.visible = bandA > 0;
+    mats.metal.opacity = bandA;
+    const plate = seg(p, 0.34, 0.5);
+    if (plate < 0.5) {
+      const k = plate * 2;
+      mats.metal.color.copy(CLAY).lerp(MOLTEN, k);
+      mats.metal.roughness = lerp(0.9, 0.45, k);
+      mats.metal.metalness = lerp(0.1, 0.6, k);
+      mats.metal.emissiveIntensity = k * 1.3;
+    } else {
+      const k = (plate - 0.5) * 2;
+      mats.metal.color.copy(MOLTEN).lerp(GOLD, k);
+      mats.metal.roughness = lerp(0.45, 0.2, k);
+      mats.metal.metalness = lerp(0.6, 1, k);
+      mats.metal.emissiveIntensity = (1 - k) * 1.3;
+    }
+    mats.metal.emissive.setHex(0xff5a10);
+
+    // Setting: stone drops in, claws close
+    const d = seg(p, 0.5, 0.62);
+    const c = seg(p, 0.6, 0.68);
+    gem.visible = d > 0;
+    gem.position.y = gemY + (1 - easeOut(d)) * 2.4;
+    gem.scale.setScalar(gemR * lerp(0.2, 1, easeOut(d)));
+    gem.rotation.y = (1 - d) * 6;
+    claws.forEach((cl) => {
+      cl.parent.visible = d > 0;
+      cl.rotation.z = -(1 - ease(c)) * 0.7;
+    });
+    shoulders.visible = p > 0.62;
+
+    // Finish: lift and spin
+    const e = seg(p, 0.66, 0.8);
+    const f = seg(p, 0.8, 1);
+    const yaw = 0.5 + Math.min(p, 0.8) * 2.2 + ease(e) * Math.PI * 2;
+    ringRoot.rotation.set(0.12 * (1 - f), yaw, 0);
+    const bob = Math.sin(t * 1.4) * 0.04 * (1 - f);
+    const fly = ease(seg(f, 0.4, 0.75));
+    ringRoot.position.set(
+      lerp(0, slotWorld.x, fly),
+      lerp(0, slotWorld.y, fly) + Math.sin(e * Math.PI) * 0.3 + Math.sin(fly * Math.PI) * 1.2 + bob,
+      lerp(0, slotWorld.z, fly)
+    );
+    ringRoot.scale.setScalar(lerp(1, 0.45, fly));
+
+    // Chest
+    chest.group.visible = f > 0;
+    chest.group.position.y = lerp(-9, CHEST_Y, easeOut(seg(f, 0, 0.3)));
+    chest.hinge.rotation.x = -1.9 * ease(seg(f, 0.2, 0.5));
+    chest.pops.forEach((pop, i) => pop.scale.setScalar(Math.max(0.0001, ease(seg(f, 0.6 + i * 0.08, 0.8 + i * 0.08)))));
+
+    // Glow and sparkles
+    const flash = Math.max(0, 1 - Math.abs(p - 0.62) / 0.04);
+    glow.material.opacity = (0.04 + 0.16 * seg(p, 0.3, 0.5) + flash * 0.5 + 0.14 * seg(p, 0.66, 0.8)) * (1 - 0.5 * f);
+    glow.scale.setScalar(lerp(5, 9, f));
+    glow.position.copy(ringRoot.position).setZ(-1);
+    sparkMat.opacity = clamp(seg(p, 0.6, 0.68) * 0.9 + flash) * (0.5 + 0.5 * Math.sin(t * 3));
+    sparkMat.size = 0.2 + 0.12 * Math.sin(t * 2.2);
+    sparkles.position.lerpVectors(new THREE.Vector3(), new THREE.Vector3(0, CHEST_Y + 1, 0), ease(seg(f, 0.2, 0.6)));
+    sparkles.scale.setScalar(lerp(1, 2, f));
+    sparkles.rotation.y = t * 0.3;
+    dust.rotation.y = t * 0.02;
+
+    // Camera: fit width, shift ring off-centre on wide screens for the text column
+    const fa = ease(seg(f, 0, 0.5));
+    const distRing = Math.max(8, 1.9 / (tan * aspect));
+    const distChest = Math.max(10, 3.1 / (tan * aspect));
+    const wide = aspect > 1.1;
+    const offX = wide ? lerp(-1.15, -0.9, fa) : 0;
+    const offY = wide ? 0 : lerp(-0.85, 0, fa);
+    pointer.sx += (pointer.x - pointer.sx) * 0.06;
+    pointer.sy += (pointer.y - pointer.sy) * 0.06;
+    camera.position.set(offX + pointer.sx * 0.5, lerp(0.6, 4.2, fa) + offY + pointer.sy * 0.3, lerp(distRing, distChest, fa));
+    target.set(offX, lerp(0.45, -1.2, fa) + offY, 0);
+    camera.lookAt(target);
+    key.position.set(3, 6, 5);
+    key.target.position.copy(ringRoot.position);
+    key.target.updateMatrixWorld();
+
+    onProgress?.(p);
+  }
+
+  let cur = 0;
+  let running = false;
+  let last = performance.now();
+  const progress = () => {
+    const r = section.getBoundingClientRect();
+    return clamp(-r.top / Math.max(1, r.height - window.innerHeight));
+  };
+
+  function frame(now) {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    cur += (progress() - cur) * (1 - Math.exp(-dt * 5));
+    if (Math.abs(progress() - cur) < 0.0004) cur = progress();
+    apply(cur, now / 1000);
+    renderer.render(scene, camera);
+  }
+
+  function renderStatic() {
+    resize();
+    apply(0.76, 1);
+    renderer.render(scene, camera);
+  }
+
+  new ResizeObserver(() => (staticMode ? renderStatic() : resize())).observe(canvas);
+  window.addEventListener('pointermove', (ev) => {
+    pointer.x = (ev.clientX / window.innerWidth - 0.5) * 2;
+    pointer.y = -(ev.clientY / window.innerHeight - 0.5) * 2;
+  }, { passive: true });
+
+  if (staticMode) {
+    renderStatic();
+  } else {
+    resize();
+    cur = progress();
+    new IntersectionObserver(([en]) => {
+      const was = running;
+      running = en.isIntersecting;
+      if (running && !was) {
+        last = performance.now();
+        requestAnimationFrame(frame);
+      }
+    }, { rootMargin: '100px' }).observe(section);
+  }
+}

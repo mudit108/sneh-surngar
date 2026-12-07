@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sneh Surngar | Artificial jewellery made with affection</title>
+<meta name="description" content="Sneh Surngar is an online artificial jewellery brand: rings, necklaces, earrings and bracelets in gold, rose gold and silver tone. Watch a jewel being made, then design your own.">
+<meta name="theme-color" content="#07100d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top">Sneh <em>Surngar</em></a>
+  <nav>
+    <a href="#story">The making</a>
+    <a href="#studio">Design yours</a>
+    <a href="#about">About</a>
+    <a href="#order">Order</a>
+  </nav>
+  <a class="btn sm" data-wa>WhatsApp</a>
+</header>
+
+<main id="top">
+<section id="story" class="story">
+  <div class="stage">
+    <canvas id="story-canvas" aria-label="A 3D ring being sketched, moulded, plated, set with a stone and placed in a jewel chest"></canvas>
+
+    <div class="chaps">
+      <article class="chap hero" data-a="-1" data-b="0.08">
+        <p class="eyebrow">Artificial jewellery, made with affection</p>
+        <h1>Sneh <em>Surngar</em></h1>
+        <p>Rings, necklaces, earrings and bracelets. Scroll to watch one jewel being made.</p>
+      </article>
+      <article class="chap" data-a="0.05" data-b="0.18">
+        <p class="eyebrow">01 Sketch</p>
+        <h2>Every piece begins as a single line.</h2>
+        <p>A ring, a necklace, a pair of earrings: each starts as a drawing before anything is made.</p>
+      </article>
+      <article class="chap" data-a="0.18" data-b="0.34">
+        <p class="eyebrow">02 Mould</p>
+        <h2>The line becomes form.</h2>
+        <p>The design is shaped into a mould, so every piece comes out true to the drawing.</p>
+      </article>
+      <article class="chap" data-a="0.34" data-b="0.5">
+        <p class="eyebrow">03 Plating</p>
+        <h2>Warm gold tone, built to stay bright.</h2>
+        <p>An anti-tarnish plating gives the colour: gold, rose gold or silver tone.</p>
+      </article>
+      <article class="chap" data-a="0.5" data-b="0.66">
+        <p class="eyebrow">04 Setting</p>
+        <h2>Stones set one by one.</h2>
+        <p>American diamond, ruby, emerald and sapphire tone stones are held in place by claws.</p>
+      </article>
+      <article class="chap" data-a="0.66" data-b="0.8">
+        <p class="eyebrow">05 Finish</p>
+        <h2>Polished until it catches the light.</h2>
+        <p>A last buff, a careful check, and the piece is ready to wear.</p>
+      </article>
+      <article class="chap end" data-a="0.86" data-b="1.1">
+        <p class="eyebrow">06 Yours</p>
+        <h2>Four trays. One promise.</h2>
+        <p>Rings, necklaces, earrings and bracelets, packed with care.</p>
+        <a class="btn" href="#studio">Design yours</a>
+      </article>
+    </div>
+
+    <ol id="rail" class="rail" aria-hidden="true"></ol>
+    <div class="cue" aria-hidden="true"><span></span>Scroll</div>
+  </div>
+</section>
+
+<section id="studio" class="paper sec">
+  <div class="wrap">
+    <p class="eyebrow dark rv">The collection</p>
+    <h2 class="rv">Design your piece.</h2>
+    <p class="lede rv">Pick a piece, a metal tone and a stone colour. Drag to turn it. When it looks right, send it to us on WhatsApp.</p>
+    <div class="studio rv">
+      <div class="viewer" id="viewer-wrap">
+        <canvas id="viewer" aria-label="Interactive 3D jewellery viewer"></canvas>
+        <p class="hint">Drag to rotate</p>
+      </div>
+      <div class="panel">
+        <p class="label">Piece</p>
+        <div id="tabs" class="tabs"></div>
+        <p class="label">Metal tone</p>
+        <div id="metals" class="swatches"></div>
+        <p class="label">Stone</p>
+        <div id="stones" class="swatches"></div>
+        <p class="pick" id="pick"></p>
+        <a id="enq" class="btn dark" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+        <p class="fine">Rates and delivery details are shared on WhatsApp.</p>
+      </div>
+    </div>
+
+    <h3 class="sub rv">Signature designs</h3>
+    <div id="designs" class="cards"></div>
+  </div>
+</section>
+
+<section id="about" class="paper alt sec">
+  <div class="wrap about">
+    <div class="rv">
+      <p class="eyebrow dark">About</p>
+      <h2><em>Sneh</em> + <em>Surngar</em></h2>
+      <p class="lede"><b>Sneh</b> is affection. <b>Surngar</b> is adornment. Our jewellery is made to be gifted, worn and remembered: pieces with the look of fine jewellery, made for everyday joy.</p>
+    </div>
+    <ul class="pillars">
+      <li class="rv"><h3>Plated to stay bright</h3><p>Anti-tarnish plating in gold, rose gold and silver tone.</p></li>
+      <li class="rv"><h3>Light enough for every day</h3><p>Designs that feel as good as they look, from office to wedding.</p></li>
+      <li class="rv"><h3>Gift ready</h3><p>Every order is packed with care, ready to hand over.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="order" class="paper sec">
+  <div class="wrap">
+    <p class="eyebrow dark rv">How to order</p>
+    <h2 class="rv">Three easy steps.</h2>
+    <ol class="steps">
+      <li class="rv"><span>1</span><h3>Choose</h3><p>Design your piece above, or pick a signature design.</p></li>
+      <li class="rv"><span>2</span><h3>Message us</h3><p>Tap Enquire. Your choice arrives on WhatsApp ready to send.</p></li>
+      <li class="rv"><span>3</span><h3>Delivered</h3><p>We confirm the details and send it to your door.</p></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="brand">Sneh <em>Surngar</em></p>
+    <p>Artificial jewellery, made with affection.</p>
+    <a class="btn" data-wa>Chat on WhatsApp</a>
+    <p class="fine">Pieces are artificial (imitation) jewellery with gold, rose gold or silver tone plating.</p>
+  </div>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
