@@ -128,6 +128,17 @@ if (gl) {
   root.classList.add('no-shots');
 }
 
+// Photo vs 3D compare: load the viewer when its section comes near.
+if (gl) {
+  new IntersectionObserver(([en], obs) => {
+    if (!en.isIntersecting) return;
+    obs.disconnect();
+    import('./compare.js')
+      .then((m) => m.initCompare({ canvas: $('#compare-canvas'), mobile, reduced }))
+      .catch((err) => console.error('Compare viewer failed to load', err));
+  }, { rootMargin: '600px' }).observe($('#compare'));
+}
+
 // Liquid glass sheet: opens from the tapped piece (or a chip) with that category.
 const SLOT_TYPES = ['ring', 'necklace', 'earrings', 'bracelet'];
 const sheet = $('#sheet');
