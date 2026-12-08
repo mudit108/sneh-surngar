@@ -12,7 +12,7 @@ const ONE = new THREE.Vector3(1, 1, 1);
 // Polished finishes keyed by the metal colour tint() sets on mats.metal.
 const POLISH = {
   0xe2c592: { color: 0xffd98c, emissive: 0x3a2808 }, // gold tone
-  0xe4e8ee: { color: 0xf4f6fa, emissive: 0x1c1f24 }, // silver tone
+  0xe4e8ee: { color: 0xf7f9fc, emissive: 0x4a4e56 }, // silver tone
   0xe3a38f: { color: 0xf7bca6, emissive: 0x3a1a10 }, // rose gold tone
 };
 
@@ -54,8 +54,9 @@ export function stone(mats, hex) {
 
 // American diamond: mirror facets that pick up the room, whatever the piece's main stone.
 export function clearStone(mats) {
-  mats.pClear ??= new THREE.MeshStandardMaterial({
-    color: 0xffffff, metalness: 0.8, roughness: 0.05, flatShading: true, envMapIntensity: 3.2, emissive: 0x2a2a2a,
+  mats.pClear ??= new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, metalness: 0.35, roughness: 0.02, flatShading: true, envMapIntensity: 3,
+    emissive: 0x7c828c, iridescence: 0.7, iridescenceIOR: 1.8, clearcoat: 1, clearcoatRoughness: 0,
   });
   return mats.pClear;
 }

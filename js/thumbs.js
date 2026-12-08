@@ -5,6 +5,21 @@ import * as THREE from 'three';
 import { makeEnv, makeMats, tint, makePiece } from './jewels.js';
 import { METALS, STONES } from './data.js';
 
+const HALF_FOV = Math.tan(THREE.MathUtils.degToRad(15));
+const PENDANT_SHARE = 0.55; // necklaces: frame the lower part, where the pendant hangs, like the photos
+const MARGIN = 1.15;
+
+// Points the camera so the piece fills the shot; necklaces get a close-up of the pendant.
+function frame(camera, piece, closeUp) {
+  const box = new THREE.Box3().setFromObject(piece);
+  const size = box.getSize(new THREE.Vector3());
+  const span = closeUp ? size.y * PENDANT_SHARE : Math.max(size.x, size.y) * MARGIN;
+  const y = closeUp ? box.min.y + span / 2 - size.y * 0.04 : (box.min.y + box.max.y) / 2;
+  const dist = span / 2 / HALF_FOV + size.z / 2;
+  camera.position.set(0, y + dist * 0.055, dist);
+  camera.lookAt(0, y, 0);
+}
+
 const nextFrame = () => new Promise((r) => (window.requestIdleCallback
   ? requestIdleCallback(() => r(), { timeout: 200 })
   : requestAnimationFrame(() => r())));
@@ -35,6 +50,7 @@ export async function renderThumbs(designs, size = 560, onShot = () => {}) {
       const { piece, pose } = makePiece(d, mats, { seg: 10 });
       piece.rotation.set(pose.x, pose.y, 0);
       scene.add(piece);
+      frame(camera, piece, d.type === 'necklace');
       renderer.render(scene, camera);
       urls[i] = canvas.toDataURL('image/png');
       scene.remove(piece);
