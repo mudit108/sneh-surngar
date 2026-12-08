@@ -49,7 +49,7 @@ export const BOXES = [
 export const BOX_COLOURS = {
   ivory: { label: 'Ivory', color: 0xefe5cf, css: '#efe5cf' },
   emerald: { label: 'Emerald', color: 0x14513f, css: '#14513f' },
-  sindoor: { label: 'Sindoor', color: 0x9e2231, css: '#9e2231' },
+  sindoor: { label: 'Sindoor', color: 0x7a1020, css: '#8e1a2a' },
 };
 
 export const RIBBONS = {

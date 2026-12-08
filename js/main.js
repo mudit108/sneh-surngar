@@ -82,7 +82,11 @@ let builder = null;
 let builderLoad = null;
 function loadBuilder() {
   builderLoad ??= import('./builder.js')
-    .then((m) => { builder = m.initBuilder({ gl, mobile, store, shotFor, onAdded: () => bag.open() }); return builder; })
+    .then((m) => {
+      ensureShots(); // the piece picker shows the same product shots as the shop
+      builder = m.initBuilder({ gl, mobile, store, shotFor, onAdded: () => bag.open() });
+      return builder;
+    })
     .catch((err) => { console.error('Gift box builder failed to load', err); return null; });
   return builderLoad;
 }
