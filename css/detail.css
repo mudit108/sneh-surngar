@@ -52,7 +52,9 @@
 @media (max-width:760px){
   .piece{padding:0;place-items:end stretch}
   .piece-panel{grid-template-columns:1fr;max-height:100dvh;height:100dvh;border-radius:0;overflow-y:auto}
+  .piece-panel{display:block}
   .pv{flex:none}
-  .piece-x{color:var(--pearl);background:rgba(20,10,8,.45);border-color:rgba(255,255,255,.3)}
+  .pv-stage{flex:none}
+  .piece-x{position:fixed;color:var(--pearl);background:rgba(20,10,8,.45);border-color:rgba(255,255,255,.3)}
   .pinfo{overflow:visible;padding:22px 20px 32px}
 }

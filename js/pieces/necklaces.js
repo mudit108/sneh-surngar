@@ -212,7 +212,7 @@ export function makeVine(mats) {
 // A flat, mirror-bright herringbone chain with a tiny pink flower drop.
 export function makeSnake(mats) {
   const g = new THREE.Group();
-  g.add(flatChain(neckCurve(NECK), polished(mats), 0.075, 0.012));
+  g.add(flatChain(neckCurve(NECK), polished(mats), 0.045, 0.01));
   const p = new THREE.Group();
   p.add(at(ring(polished(mats), 0.025, 0.007), 0, -0.03));
   p.add(at(gemMesh(mats, 0.08, { aspect: 1.35 }), 0, -0.12, 0.01));
@@ -221,6 +221,7 @@ export function makeSnake(mats) {
   p.add(at(leaf, 0.03, -0.24));
   p.add(at(gemMesh(mats, 0.035, { hex: CLEAR }), -0.03, -0.25, 0.01));
   p.add(at(glint(mats, 0.08), -0.02, -0.1, 0.06));
+  p.scale.setScalar(1.7);
   g.add(at(p, 0, BOTTOM));
   return g;
 }
