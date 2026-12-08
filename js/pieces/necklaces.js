@@ -70,8 +70,8 @@ function flower(mats, size = 0.16) {
   const g = new THREE.Group();
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    const petal = setPetal(mats, size * 0.3, size * 0.62);
-    petal.position.set(Math.sin(a) * size * 0.33, Math.cos(a) * size * 0.33, 0);
+    const petal = setPetal(mats, size * 0.2, size * 0.6);
+    petal.position.set(Math.sin(a) * size * 0.36, Math.cos(a) * size * 0.36, 0);
     petal.rotation.z = -a;
     g.add(petal);
   }
@@ -84,7 +84,7 @@ function flower(mats, size = 0.16) {
 export function butterfly(mats, size = 0.16) {
   const g = new THREE.Group();
   const wing = (a, s) => {
-    const w = setPetal(mats, size * s, size * s * 1.45);
+    const w = setPetal(mats, size * s * 0.8, size * s * 1.45);
     w.position.set(Math.sin(a) * size * 0.3, Math.cos(a) * size * 0.3, 0);
     w.rotation.z = -a;
     return w;
@@ -138,23 +138,28 @@ export function makeTitli(mats) {
   return g;
 }
 
-// Two gold leaves and a round green stone: the end of each lariat tail.
+// A green stone in a gold tulip, on a stem with two leaves: the end of each lariat tail.
 function leafDrop(mats) {
   const g = new THREE.Group();
-  const leaf = extrude(leafShape(0.07, 0.17), 0.02);
+  // Tulip bloom: three gold petals cupping a green stone.
+  const petal = extrude(leafShape(0.075, 0.15), 0.014);
+  for (const [x, y, rz] of [[0, 0.02, 0], [-0.045, -0.005, 0.5], [0.045, -0.005, -0.5]]) {
+    const m = new THREE.Mesh(petal, polished(mats));
+    m.position.set(x, y, -0.012);
+    m.rotation.z = rz;
+    g.add(m);
+  }
+  g.add(at(gemMesh(mats, 0.07, { aspect: 1.3 }), 0, -0.005, 0.016));
+  // Stem, then two leaves opening out below the bloom.
+  const stem = new THREE.CatmullRomCurve3([[0, -0.06], [0.01, -0.13], [0, -0.2]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(stem, 12, 0.011, 6), polished(mats)));
+  const leaf = extrude(leafShape(0.06, 0.14), 0.014);
   for (const side of [-1, 1]) {
     const l = new THREE.Mesh(leaf, polished(mats));
-    l.position.set(side * 0.05, -0.05, 0);
-    l.rotation.z = side * 0.75;
+    l.position.set(side * 0.045, -0.17, 0);
+    l.rotation.z = -side * 0.95;
     g.add(l);
   }
-  const bud = new THREE.Mesh(leaf, polished(mats));
-  bud.scale.setScalar(0.7);
-  bud.position.y = -0.1;
-  g.add(bud);
-  const cup = ring(polished(mats), 0.04, 0.012);
-  g.add(cup);
-  g.add(at(gemMesh(mats, 0.075), 0, 0, 0.02));
   return g;
 }
 
@@ -171,7 +176,7 @@ export function makeLariat(mats) {
     const c = new THREE.CatmullRomCurve3(path.map(([x, y]) => new THREE.Vector3(x, y, 0)));
     g.add(snakeChain(c, satin(mats), 0.02));
     const [ex, ey] = path[path.length - 1];
-    g.add(at(leafDrop(mats), ex, ey - 0.08, 0.01));
+    g.add(at(leafDrop(mats), ex, ey - 0.06, 0.01));
   }
   g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.055, 24, 16), polished(mats)), 0, slider));
   g.add(at(glint(mats, 0.1), 0.2, -1.93, 0.08));
