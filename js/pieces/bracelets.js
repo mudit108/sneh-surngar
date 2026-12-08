@@ -5,7 +5,6 @@ import {
   polished, satin, stone, gemMesh, pave, stepCut, cableChain, snakeChain, ring, roundedLoop,
   leafShape, frame, paintTexture, glint, at, CLEAR, Z,
 } from './parts.js';
-import { butterfly } from './necklaces.js';
 
 const ONE = new THREE.Vector3(1, 1, 1);
 const circle = (r, n = 96) => {
@@ -60,7 +59,61 @@ export function makeTennis(mats) {
   return g;
 }
 
-// Titli Bangle: an open double wire with a pave line and a butterfly at each end.
+// Ginkgo leaf: a fan with a wavy top edge and a notch in the middle, on a short stem.
+function ginkgoShape(s) {
+  const sh = new THREE.Shape();
+  sh.moveTo(0, 0);
+  sh.bezierCurveTo(-0.15 * s, 0.25 * s, -0.55 * s, 0.45 * s, -0.6 * s, 0.75 * s);
+  sh.quadraticCurveTo(-0.45 * s, 0.95 * s, -0.25 * s, 0.9 * s);
+  sh.quadraticCurveTo(-0.12 * s, 1.0 * s, -0.03 * s, 0.84 * s);
+  sh.lineTo(0, 0.74 * s);
+  sh.lineTo(0.03 * s, 0.84 * s);
+  sh.quadraticCurveTo(0.12 * s, 1.0 * s, 0.25 * s, 0.9 * s);
+  sh.quadraticCurveTo(0.45 * s, 0.95 * s, 0.6 * s, 0.75 * s);
+  sh.bezierCurveTo(0.55 * s, 0.45 * s, 0.15 * s, 0.25 * s, 0, 0);
+  return sh;
+}
+
+// Even-odd test against the leaf outline, to scatter pave inside it.
+function inside(poly, x, y) {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+  }
+  return hit;
+}
+
+// Gold ginkgo leaf pave-set with small round stones, on a curling stem. Points +y.
+function ginkgo(mats, s) {
+  const g = new THREE.Group();
+  const shape = ginkgoShape(s);
+  const leaf = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, {
+    depth: 0.02, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 20,
+  }), polished(mats));
+  leaf.position.z = -0.03;
+  g.add(leaf);
+  const poly = shape.getPoints(40);
+  const step = s * 0.12;
+  const pts = [];
+  for (let y = step * 1.6; y < s; y += step * 0.87) {
+    const shift = Math.round(y / (step * 0.87)) % 2 ? step / 2 : 0;
+    for (let x = -s; x < s; x += step) {
+      const px = x + shift;
+      const margin = step * 0.45;
+      if ([[0, 0], [margin, 0], [-margin, 0], [0, margin], [0, -margin]].every(([dx, dy]) => inside(poly, px + dx, y + dy))) {
+        pts.push(new THREE.Vector3(px, y, 0.005));
+      }
+    }
+  }
+  g.add(pave(mats, pts, step * 0.82, { hex: CLEAR }));
+  const stem = new THREE.CatmullRomCurve3([[0, 0.05], [0.02, -0.12], [-0.04, -0.3], [0.03, -0.45]]
+    .map(([x, y]) => new THREE.Vector3(x * s, y * s, 0)));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(stem, 24, s * 0.035, 8), polished(mats)));
+  return g;
+}
+
+// Ginkgo Leaf Bangle: an open double wire with a pave line and a pave ginkgo leaf at each end.
 export function makeTitliBangle(mats) {
   const g = new THREE.Group();
   const R = 1.1, gap = 0.55, arc = Math.PI * 2 - gap;
@@ -77,11 +130,11 @@ export function makeTitliBangle(mats) {
   }
   g.add(pave(mats, pts, 0.07, { hex: CLEAR }));
   for (const side of [-1, 1]) {
-    const a = Math.PI / 2 + side * (gap / 2 + 0.06);
-    const b = butterfly(mats, 0.42);
-    b.position.set(Math.cos(a) * R, Math.sin(a) * R, 0.08);
-    b.rotation.z = a - Math.PI / 2;
-    g.add(b);
+    const a = Math.PI / 2 + side * (gap / 2 + 0.04);
+    const leaf = ginkgo(mats, 0.5);
+    leaf.position.set(Math.cos(a) * R, Math.sin(a) * R, 0.08);
+    leaf.rotation.z = a - Math.PI / 2 + side * 0.5;
+    g.add(leaf);
   }
   g.add(at(glint(mats, 0.2), -0.25, 1.15, 0.2));
   return g;
@@ -141,8 +194,8 @@ export function makeKada(mats) {
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.2;
     const head = new THREE.Group();
-    head.add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 16), polished(mats)));
-    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.024, 0.01), satin(mats));
+    head.add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.022, 20), polished(mats)));
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.026, 0.012), satin(mats));
     slot.position.y = 0.006;
     head.add(slot);
     head.position.set(Math.cos(a) * (R + 0.062), Math.sin(a) * (R + 0.062), 0);
@@ -151,7 +204,7 @@ export function makeKada(mats) {
     g.add(head);
   }
   for (const a of [Math.PI * 0.62, Math.PI * 1.62]) {
-    const s = gemMesh(mats, 0.06, { hex: CLEAR });
+    const s = gemMesh(mats, 0.085, { hex: CLEAR });
     s.position.set(Math.cos(a) * (R + 0.06), Math.sin(a) * (R + 0.06), 0);
     s.quaternion.setFromUnitVectors(Z, new THREE.Vector3(Math.cos(a), Math.sin(a), 0));
     g.add(s);

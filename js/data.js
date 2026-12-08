@@ -11,7 +11,7 @@ export const METALS = {
 
 export const STONES = {
   clear: { label: 'American diamond', color: 0xffffff, css: '#f4f6fa' },
-  ruby: { label: 'Ruby red', color: 0xd01a3c, css: '#d01a3c' },
+  ruby: { label: 'Ruby red', color: 0xa8102c, css: '#a8102c' },
   emerald: { label: 'Emerald green', color: 0x0f9d63, css: '#0f9d63' },
   sapphire: { label: 'Sapphire blue', color: 0x2a4fd6, css: '#2a4fd6' },
   smoky: { label: 'Smoky brown stone', color: 0x4a2216, css: '#5a2e1e' },
@@ -43,10 +43,10 @@ export const DESIGNS = [
   { id: 'lehar', name: 'Lehar Earrings', type: 'earrings', style: 'hammered', metal: 'gold', stone: 'none', price: 449, photos: 1, line: 'Bold hammered gold tone studs that catch every light.' },
   { id: 'chaarjodi', name: 'Chaar Jodi Set', type: 'earrings', style: 'set4', metal: 'gold', stone: 'pearl', price: 499, photos: 1, line: 'Four pairs on one card: sparkling studs, gold hoops and bow drops with pearl hearts.' },
   { id: 'laal', name: 'Laal Chaukor Drops', type: 'earrings', style: 'squaredrop', metal: 'gold', stone: 'ruby', price: 399, photos: 1, line: 'Square deep red stones on small hoops.' },
-  { id: 'rang', name: 'Rang Studs', type: 'earrings', style: 'enamelstud', metal: 'silver', stone: 'enamel', price: 249, finish: 'Silver tone, painted enamel', photos: 1, line: 'Painted enamel studs in soft colours. Tell us your pick on WhatsApp.' },
+  { id: 'rang', name: 'Rang Studs', type: 'earrings', style: 'enamelstud', metal: 'gold', stone: 'enamel', price: 249, finish: 'Gold tone, painted enamel', photos: 1, line: 'Painted enamel studs in soft colours. Tell us your pick on WhatsApp.' },
   { id: 'aarohi', name: 'Aarohi Rings', type: 'ring', style: 'solitaire', metal: 'silver', stone: 'clear', price: 349, photos: 2, line: 'Adjustable silver tone rings with American diamond stones.' },
   { id: 'tara', name: 'Tara Line', type: 'bracelet', style: 'tennis', metal: 'silver', stone: 'clear', price: 649, photos: 2, line: 'A full line of sparkle around the wrist.' },
-  { id: 'titlibangle', name: 'Titli Bangle', type: 'bracelet', style: 'titlibangle', metal: 'gold', stone: 'clear', price: 699, photos: 2, line: 'An open gold tone bangle with American diamond butterflies.' },
+  { id: 'titlibangle', name: 'Ginkgo Leaf Bangle', type: 'bracelet', style: 'titlibangle', metal: 'gold', stone: 'clear', price: 699, photos: 2, line: 'An open gold tone bangle lined with American diamonds, a ginkgo leaf at each end.' },
   { id: 'gulabi', name: 'Gulabi Meena Bangle', type: 'bracelet', style: 'meena', metal: 'gold', stone: 'enamel', price: 549, finish: 'Cream enamel, pink roses', photos: 2, line: 'A cream enamel bangle painted with pink roses.' },
   { id: 'kada', name: 'Sona Kada', type: 'bracelet', style: 'kada', metal: 'gold', stone: 'none', price: 599, photos: 1, line: 'A smooth gold tone kada with small screw details.' },
   { id: 'chaukor', name: 'Chaukor Bangle Pair', type: 'bracelet', style: 'chaukor', metal: 'gold', stone: 'none', price: 499, finish: 'Gold tone and ivory', photos: 1, line: 'A soft square gold tone bangle with an ivory hexagon partner.' },

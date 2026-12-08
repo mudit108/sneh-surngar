@@ -14,18 +14,40 @@ function clampRounded(x, y, w, h, r) {
   return [Math.sign(x) * (w / 2 - r + cx * k), Math.sign(y) * (h / 2 - r + cy * k)];
 }
 
+// Seeded random, so each earring of the pair crumples the same way every time.
+function seeded(seed) {
+  let t = Math.floor(seed * 1e6) >>> 0;
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Folds running in random directions: sharp creases, rounded crests, like crushed foil.
+const FOLDS = 11;
+function crumple(seed) {
+  const rnd = seeded(seed);
+  return Array.from({ length: FOLDS }, (_, k) => {
+    const a = rnd() * Math.PI;
+    return { cx: Math.cos(a), cy: Math.sin(a), f: 6 + rnd() * 14, p: rnd() * 6.3, amp: 0.05 / (1 + k * 0.3) };
+  });
+}
+
 // Crumpled, mirror-polished gold: a dense grid pushed in and out by folds.
 function hammeredStud(mats, seed) {
   const w = 0.5, h = 0.62, r = 0.12;
-  const geo = new THREE.PlaneGeometry(w, h, 44, 54);
+  const geo = new THREE.PlaneGeometry(w, h, 90, 110);
   const p = geo.attributes.position;
+  const folds = crumple(seed);
   for (let i = 0; i < p.count; i++) {
     const [x, y] = clampRounded(p.getX(i), p.getY(i), w, h, r);
-    const fold = Math.abs(Math.sin(x * 13 + y * 7 + seed)) * 0.03
-      + Math.abs(Math.sin(y * 17 - x * 5 + seed * 2)) * 0.025
-      + Math.sin(x * 29 + seed) * Math.sin(y * 23) * 0.008;
+    let fold = 0;
+    for (const f of folds) fold += Math.abs(Math.sin(f.f * (x * f.cx + y * f.cy) + f.p)) * f.amp;
+    const edge = Math.min(1, (w / 2 - Math.abs(x)) / 0.05, (h / 2 - Math.abs(y)) / 0.05); // calm at the rim
     const dome = 0.05 * (1 - (x / (w / 2)) ** 2) * (1 - (y / (h / 2)) ** 2);
-    p.setXYZ(i, x, y, 0.03 + dome + fold);
+    p.setXYZ(i, x, y, 0.03 + dome + fold * (0.35 + 0.65 * Math.max(edge, 0)));
   }
   geo.computeVertexNormals();
   const g = new THREE.Group();
@@ -38,7 +60,7 @@ function hammeredStud(mats, seed) {
 
 export function makeHammered(mats) {
   const g = new THREE.Group();
-  g.add(at(hammeredStud(mats, 0.3), -0.29, 0), at(hammeredStud(mats, 1.7), 0.29, 0));
+  g.add(at(hammeredStud(mats, 0.31), -0.29, 0), at(hammeredStud(mats, 0.77), 0.29, 0));
   return g;
 }
 
@@ -136,9 +158,9 @@ export function makeSquareDrop(mats) {
 
 // Painted enamel faces for the studs, in the soft colours of the display.
 const ENAMEL = [
-  { shape: 'oval', bg: ['#efe3f6', '#cfe6cf'], flower: '#b07cc6', centre: '#f3c3d6' },
-  { shape: 'rect', bg: ['#e6f2e2', '#c6e3c4'], flower: '#e590ac', centre: '#fff2c4' },
-  { shape: 'oval', bg: ['#fbe9e2', '#f7d2d8'], flower: '#e1567b', centre: '#ffe1a0' },
+  { shape: 'oval', bg: ['#d4eedf', '#9fd2b8'], flower: '#f2a7bb', centre: '#d9577a' },
+  { shape: 'rect', bg: ['#cf3a40', '#a52630'], flower: '#fff4ee', centre: '#f1cf72' },
+  { shape: 'oval', bg: ['#ece2f7', '#cdbbe9'], flower: '#a06cc0', centre: '#f6d2e0' },
 ];
 
 function enamelTexture(e) {

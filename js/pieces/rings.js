@@ -2,18 +2,21 @@
 // rings, a solitaire in a halo and a flower cluster. Band in the XY plane,
 // stones on top (+y), tables facing up.
 import * as THREE from 'three';
-import { polished, gemMesh, pave, ring, glint, at, CLEAR } from './parts.js';
+import { polished, stone, gemMesh, pave, stepCut, ring, glint, at, CLEAR } from './parts.js';
+
+const PINK = 0xf0a3c0;
+const FACE_CAMERA = 0.75; // tip the heads toward the viewer, as the rings are worn in the photos
 
 const UP = new THREE.Vector3(0, 1, 0);
 
 // Open, adjustable band: the two ends pass each other under the head.
 function openBand(mats) {
   const g = new THREE.Group();
-  const band = ring(polished(mats), 1, 0.09, { arc: Math.PI * 1.82, seg: 80 });
+  const band = ring(polished(mats), 1, 0.055, { arc: Math.PI * 1.82, seg: 96 });
   band.rotation.z = Math.PI / 2 + Math.PI * 0.09;
   g.add(band);
   for (const side of [-1, 1]) {
-    const end = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), polished(mats));
+    const end = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 12), polished(mats));
     const a = Math.PI / 2 + side * Math.PI * 0.09;
     g.add(at(end, Math.cos(a), Math.sin(a), side * 0.06));
   }
@@ -43,28 +46,37 @@ function solitaireHead(mats) {
   return g;
 }
 
+// A square of nine round stones turned on its point, with a pink square stone beside it.
 function clusterHead(mats) {
   const g = new THREE.Group();
-  g.add(upright(gemMesh(mats, 0.26, { hex: CLEAR })));
-  const ring6 = [];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    ring6.push(new THREE.Vector3(Math.cos(a) * 0.24, -0.02, Math.sin(a) * 0.24));
+  const grid = [];
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+      const x = (i - j) * 0.13, z = (i + j) * 0.13;
+      grid.push(new THREE.Vector3(x, 0, z));
+    }
   }
-  g.add(pave(mats, ring6, 0.2, { hex: CLEAR, normal: UP }));
+  g.add(pave(mats, grid, 0.17, { hex: CLEAR, normal: UP }));
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.5), polished(mats));
+  plate.rotation.y = Math.PI / 4;
+  g.add(at(plate, 0, -0.06));
+  const pink = new THREE.Mesh(stepCut(0.2, 0.2, 0.12), stone(mats, PINK));
+  pink.rotation.x = -Math.PI / 2;
+  g.add(at(pink, 0.34, -0.02, 0.22));
   return g;
 }
 
 export function makeSolitaireRings(mats) {
   const g = new THREE.Group();
   const a = openBand(mats);
-  a.add(at(solitaireHead(mats), 0, 1.12));
+  a.add(at(solitaireHead(mats), 0, 1.1));
   a.add(at(glint(mats, 0.3), -0.12, 1.22, 0.2));
+  a.rotation.x = FACE_CAMERA;
   const b = openBand(mats);
   b.add(at(clusterHead(mats), 0, 1.06));
   b.scale.setScalar(0.9);
+  b.rotation.set(FACE_CAMERA, -0.35, 0);
   g.add(at(a, -0.7, 0, 0));
   g.add(at(b, 0.75, -0.1, -0.4));
-  b.rotation.y = -0.5;
   return g;
 }

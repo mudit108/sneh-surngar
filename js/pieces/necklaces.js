@@ -49,17 +49,33 @@ export function makeTrikon(mats) {
   return g;
 }
 
+// Gold claw setting behind a marquise stone, so the stone reads as set, not loose.
+function petalSetting(mats, w, l) {
+  const m = new THREE.Mesh(extrude(leafShape(w, l), 0.012, 0.006), polished(mats));
+  m.position.z = -0.022;
+  return m;
+}
+
+// One marquise stone in its gold setting, pointing along +y.
+function setPetal(mats, w, l) {
+  const g = new THREE.Group();
+  g.add(petalSetting(mats, w * 1.35, l * 1.18));
+  g.add(gemMesh(mats, w, { aspect: l / w, hex: CLEAR }));
+  return g;
+}
+
 // Flower of six marquise petals round a centre stone.
 function flower(mats, size = 0.16) {
   const g = new THREE.Group();
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
-    const petal = gemMesh(mats, size * 0.32, { aspect: 2.1, hex: CLEAR });
+    const petal = setPetal(mats, size * 0.3, size * 0.62);
     petal.position.set(Math.sin(a) * size * 0.33, Math.cos(a) * size * 0.33, 0);
     petal.rotation.z = -a;
     g.add(petal);
   }
-  g.add(at(gemMesh(mats, size * 0.3, { hex: CLEAR }), 0, 0, 0.01));
+  g.add(at(ring(polished(mats), size * 0.16, size * 0.035), 0, 0, 0.005));
+  g.add(at(gemMesh(mats, size * 0.3, { hex: CLEAR }), 0, 0, 0.012));
   return g;
 }
 
@@ -67,7 +83,7 @@ function flower(mats, size = 0.16) {
 export function butterfly(mats, size = 0.16) {
   const g = new THREE.Group();
   const wing = (a, s) => {
-    const w = gemMesh(mats, size * s, { aspect: 1.45, hex: CLEAR });
+    const w = setPetal(mats, size * s, size * s * 1.45);
     w.position.set(Math.sin(a) * size * 0.3, Math.cos(a) * size * 0.3, 0);
     w.rotation.z = -a;
     return w;

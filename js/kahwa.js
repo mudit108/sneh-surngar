@@ -54,11 +54,11 @@ function bezelGeometry(r) {
 
 function stoneMats(mats) {
   mats.cab ??= new THREE.MeshPhysicalMaterial({
-    color: 0x1d1612, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03,
-    transparent: true, opacity: 0.88, envMapIntensity: 1.8,
+    color: 0x2a170c, roughness: 0.03, clearcoat: 1, clearcoatRoughness: 0.02,
+    transparent: true, opacity: 0.93, envMapIntensity: 1.1,
   });
   mats.core ??= new THREE.MeshStandardMaterial({
-    color: 0x5a4030, emissive: 0x40281a, roughness: 0.5, metalness: 0,
+    color: 0x8a5428, emissive: 0x5c3010, roughness: 0.5, metalness: 0,
   });
 }
 
