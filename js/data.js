@@ -4,7 +4,7 @@ export const PHONE = '919999999999';
 export const PHONE_SHOW = '+91 99999 99999';
 
 export const METALS = {
-  gold: { label: 'Gold tone', color: 0xd9b25f, css: '#d9b25f' },
+  gold: { label: 'Gold tone', color: 0xe2c592, css: '#e2c592' },
   rose: { label: 'Rose gold tone', color: 0xe3a38f, css: '#e3a38f' },
   silver: { label: 'Silver tone', color: 0xe4e8ee, css: '#e4e8ee' },
 };
@@ -47,14 +47,14 @@ export const BOXES = [
 ];
 
 export const BOX_COLOURS = {
-  ivory: { label: 'Ivory', color: 0xefe5cf, css: '#efe5cf' },
-  emerald: { label: 'Emerald', color: 0x14513f, css: '#14513f' },
-  sindoor: { label: 'Sindoor', color: 0x7a1020, css: '#8e1a2a' },
+  ivory: { label: 'Blush ivory', color: 0xf6e4dc, css: '#f6e4dc' },
+  espresso: { label: 'Espresso', color: 0x3a2318, css: '#4a2e20' },
+  burgundy: { label: 'Burgundy', color: 0x5c1424, css: '#6e1f30' },
 };
 
 export const RIBBONS = {
-  emerald: { label: 'Emerald satin', color: 0x0c4433, sheen: 0x63d3a6, css: '#0c4433' },
-  gold: { label: 'Gold satin', color: 0xb88a2c, sheen: 0xffe2a0, css: '#c99a3a' },
+  burgundy: { label: 'Burgundy satin', color: 0x5a1222, sheen: 0xd8708a, css: '#6e1f30' },
+  champagne: { label: 'Champagne satin', color: 0xc9a670, sheen: 0xfff0d2, css: '#d8bc8a' },
   blush: { label: 'Blush satin', color: 0xd99a9a, sheen: 0xffe0e0, css: '#d99a9a' },
 };
 

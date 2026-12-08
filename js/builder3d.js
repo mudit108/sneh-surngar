@@ -25,7 +25,7 @@ export function initGiftScene({ canvas, mobile, reduced }) {
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   const key = new THREE.SpotLight(0xfff0d0, 110, 30, 0.7, 0.6, 2);
   key.position.set(3, 7, 6);
-  const rim = new THREE.DirectionalLight(0x3de0a0, 0.7);
+  const rim = new THREE.DirectionalLight(0xe8909f, 0.7);
   rim.position.set(-5, 2, -4);
   const fill = new THREE.PointLight(0xffe2b0, 18, 14, 2);
   fill.position.set(0, 2.4, 3.4);

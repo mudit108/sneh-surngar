@@ -52,7 +52,7 @@ export function sanitize(raw, cat = { DESIGNS, BOXES }) {
       box: kind.key,
       pieces,
       colour: BOX_COLOURS[b.colour] ? b.colour : 'ivory',
-      ribbon: RIBBONS[b.ribbon] ? b.ribbon : 'emerald',
+      ribbon: RIBBONS[b.ribbon] ? b.ribbon : 'burgundy',
       to: text(b.to, NAME_MAX),
       note: text(b.note, NOTE_MAX),
     }];

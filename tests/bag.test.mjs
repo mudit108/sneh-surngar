@@ -7,7 +7,7 @@ import { priceBag } from '../js/pricing.js';
 import { DESIGNS, BOXES } from '../js/data.js';
 
 const giftBox = (over = {}) => ({
-  uid: 'b1', box: 'jodi', pieces: ['aarohi', 'chandni'], colour: 'ivory', ribbon: 'gold', to: 'Priya', note: 'Happy birthday', ...over,
+  uid: 'b1', box: 'jodi', pieces: ['aarohi', 'chandni'], colour: 'ivory', ribbon: 'champagne', to: 'Priya', note: 'Happy birthday', ...over,
 });
 
 test('adding the same piece twice raises its quantity and leaves the old bag untouched', () => {
@@ -47,7 +47,7 @@ test('sanitize keeps a good saved bag and drops anything broken or unknown', () 
   assert.deepEqual(b.boxes.map((x) => x.uid), ['b1', 'b4']);
   const b4 = b.boxes[1];
   assert.equal(b4.colour, 'ivory');
-  assert.equal(b4.ribbon, 'emerald');
+  assert.equal(b4.ribbon, 'burgundy');
   assert.equal(b4.note.length, 60);
   assert.equal(b4.to, '<b>Asha</b>'.slice(0, 24));
   assert.deepEqual(sanitize(null, { DESIGNS, BOXES }), emptyBag());
@@ -62,7 +62,7 @@ test('the WhatsApp order lists every piece, the box details, the savings and the
   assert.match(msg, /Jodi gift box/);
   assert.match(msg, /Aarohi Solitaire/);
   assert.match(msg, /Chandni Studs/);
-  assert.match(msg, /Ivory box, Gold satin ribbon/);
+  assert.match(msg, /Blush ivory box, Champagne satin ribbon/);
   assert.match(msg, /For: Priya/);
   assert.match(msg, /Message: "Happy birthday"/);
   assert.match(msg, /Box saving 10%/);

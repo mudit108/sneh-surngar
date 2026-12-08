@@ -21,7 +21,7 @@ export const SLOTS = [
 const RIM = 0.35; // wall height above the cushions
 const LID_OPEN = -1.9; // radians
 
-export function makeChest(jewelMats, { seg: quality = 10, display = true, paper = 0xefe5cf, ribbon = RIBBONS.emerald } = {}) {
+export function makeChest(jewelMats, { seg: quality = 10, display = true, paper = 0xf6e4dc, ribbon = RIBBONS.burgundy } = {}) {
   const W = CHEST_W, D = CHEST_D;
   const group = new THREE.Group();
   const m = makeMaterials(paper, ribbon);

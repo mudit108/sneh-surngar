@@ -11,7 +11,7 @@ const DEFAULT_TOP = 'Sneh Surngar';
 const DEFAULT_NOTE = 'Made with sneh, worn with joy.';
 const pct = (off) => `${Math.round(off * 100)}%`;
 const resize = (pieces, n) => Array.from({ length: n }, (_, i) => pieces[i] ?? null);
-const fresh = () => ({ step: 1, box: 'trio', pieces: [null, null, null], active: 0, colour: 'ivory', ribbon: 'emerald', to: '', note: '', filter: 'all' });
+const fresh = () => ({ step: 1, box: 'trio', pieces: [null, null, null], active: 0, colour: 'ivory', ribbon: 'burgundy', to: '', note: '', filter: 'all' });
 
 export function initBuilder({ gl, mobile, store, shotFor, onAdded }) {
   const root = $('#builder');

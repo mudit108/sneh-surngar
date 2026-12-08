@@ -12,7 +12,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 const CLAY = new THREE.Color(0x8b8278);
 const MOLTEN = new THREE.Color(0xff9a3c);
-const GOLD = new THREE.Color(0xd9b25f);
+const GOLD = new THREE.Color(0xe2c592);
 const CHEST_Y = -1.8;
 
 // Camera elevation for the box on portrait screens (about 35 degrees).
@@ -32,7 +32,7 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
 
   const key = new THREE.SpotLight(0xfff0d0, 120, 30, 0.6, 0.6, 2);
   key.position.set(3, 6, 5);
-  const rim = new THREE.DirectionalLight(0x3de0a0, 0.8);
+  const rim = new THREE.DirectionalLight(0xe8909f, 0.8);
   rim.position.set(-5, 2, -4);
   const fill = new THREE.PointLight(0xffe2b0, 0, 14, 2);
   fill.position.set(0, 1.6, 3.2);

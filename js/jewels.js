@@ -12,7 +12,7 @@ export function makeEnv(renderer) {
 
 export function makeMats() {
   return {
-    metal: new THREE.MeshStandardMaterial({ color: 0xd9b25f, metalness: 1, roughness: 0.2, envMapIntensity: 1.2 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0xe2c592, metalness: 1, roughness: 0.2, envMapIntensity: 1.2 }),
     gem: new THREE.MeshStandardMaterial({
       color: 0xffffff, metalness: 0.8, roughness: 0.05, flatShading: true,
       envMapIntensity: 3.2, emissive: 0x2a2a2a,

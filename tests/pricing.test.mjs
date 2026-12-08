@@ -18,7 +18,7 @@ const cat = {
   ],
   MULTIBUY: [{ min: 8, off: 0.1 }, { min: 5, off: 0.05 }],
 };
-const box = (key, pieces) => ({ uid: key + pieces.join(''), box: key, pieces, colour: 'ivory', ribbon: 'emerald', to: '', note: '' });
+const box = (key, pieces) => ({ uid: key + pieces.join(''), box: key, pieces, colour: 'ivory', ribbon: 'burgundy', to: '', note: '' });
 
 test('empty bag costs nothing and hints at the first multi-buy tier', () => {
   const r = priceBag({ items: [], boxes: [] }, cat);

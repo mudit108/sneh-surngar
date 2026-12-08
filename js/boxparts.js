@@ -72,13 +72,13 @@ export function makeMaterials(paperHex, ribbon) {
       clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.9, side: THREE.DoubleSide, transparent: true,
     }),
     velvet: new THREE.MeshPhysicalMaterial({
-      color: 0x0a3a2c, roughness: 1, sheen: 1, sheenColor: new THREE.Color(0x2fae85), sheenRoughness: 0.5, envMapIntensity: 0.3,
+      color: 0x4a0f1c, roughness: 1, sheen: 1, sheenColor: new THREE.Color(0xc4566e), sheenRoughness: 0.5, envMapIntensity: 0.3,
     }),
     satin: new THREE.MeshPhysicalMaterial({
       color: 0xe9dcc0, roughness: 0.4, sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.35, envMapIntensity: 0.6,
     }),
     mirror: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.03, envMapIntensity: 1.4 }),
-    gold: new THREE.MeshStandardMaterial({ color: 0xd9b25f, metalness: 1, roughness: 0.22, envMapIntensity: 1.2 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xe2c592, metalness: 1, roughness: 0.22, envMapIntensity: 1.2 }),
   };
 }
 
@@ -109,15 +109,15 @@ export function lettering(w = 1024, h = 660, top = 'Sneh Surngar', bottom = 'Mad
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     const gold = x.createLinearGradient(0, h * (L.y1 - L.f1 / 2), 0, h * (L.y1 + L.f1 / 2));
-    gold.addColorStop(0, '#f3dc9a');
-    gold.addColorStop(1, '#a8801f');
+    gold.addColorStop(0, '#f5e6c4');
+    gold.addColorStop(1, '#a8865a');
     x.fillStyle = gold;
-    x.shadowColor = 'rgba(80,50,0,.35)';
+    x.shadowColor = 'rgba(70,40,20,.35)';
     x.shadowBlur = 3;
     x.shadowOffsetY = 2;
     x.font = `italic 500 ${Math.round(h * L.f1)}px ${GOLD_FONT}`;
     x.fillText(t, w / 2, h * L.y1, w * 0.92);
-    x.fillStyle = '#b99236';
+    x.fillStyle = '#b8966a';
     x.font = `italic 400 ${Math.round(h * L.f2)}px ${GOLD_FONT}`;
     x.fillText(b, w / 2, h * L.y2, w * 0.92);
     tex.needsUpdate = true;
@@ -140,7 +140,7 @@ export function foilText(text, w, h, px) {
     x.clearRect(0, 0, w, h);
     x.textAlign = 'center';
     x.textBaseline = 'middle';
-    x.fillStyle = '#e2bf6a';
+    x.fillStyle = '#e2c592';
     x.font = `italic 500 ${px}px ${GOLD_FONT}`;
     x.fillText(text, w / 2, h / 2);
     tex.needsUpdate = true;
