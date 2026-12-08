@@ -1,11 +1,16 @@
-import { METALS, STONES, TYPES, DESIGNS, STAGES, waLink } from './data.js';
+import { TYPES, DESIGNS, BOXES, STAGES, waLink } from './data.js';
 import { initStory } from './scene.js';
 import { renderThumbs } from './thumbs.js';
+import { formatINR } from './pricing.js';
+import { createStore, addItem } from './cart.js';
+import { initShop, finishOf } from './shop.js';
+import { initBag } from './bagui.js';
+import { $, reduced, trapTab, toast } from './dom.js';
 
-const $ = (s, r = document) => r.querySelector(s);
 const root = document.documentElement;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = matchMedia('(max-width: 760px)').matches;
+const store = createStore();
+let shots = null; // product shot images, by DESIGNS index
 
 function hasWebGL() {
   try {
@@ -68,31 +73,41 @@ if (gl) {
   }
 }
 
-// Selected pieces
+// Shop, bag and gift box builder
 const grid = $('#designs');
-grid.innerHTML = DESIGNS.map((d) => {
-  const t = TYPES.find((x) => x.key === d.type);
-  const finish = `${METALS[d.metal].label}, ${STONES[d.stone].label}`;
-  const msg = `Hi Sneh Surngar, I would like to enquire about ${d.name} (${t.one}, ${finish}).`;
-  return `<article class="card rv">
-    <figure class="shot"><img alt="${d.name}, ${t.one} in ${finish}" width="560" height="560"></figure>
-    <div class="body">
-      <p class="kind">${t.label.replace(/s$/, '')}</p>
-      <h3>${d.name}</h3>
-      <p>${d.line}</p>
-      <p class="finish"><i style="--c:${METALS[d.metal].css}"></i><i style="--c:${STONES[d.stone].css}"></i>${finish}</p>
-      <a class="btn dark sm" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire</a>
-    </div>
-  </article>`;
-}).join('');
+const pct = (off) => `${Math.round(off * 100)}%`;
+$('#offers').innerHTML = BOXES.map((b) => `<li><b>${b.name}</b><span>${b.size} pieces</span><em>${pct(b.off)} off${b.fee ? '' : ', box free'}</em></li>`).join('');
+
+let builder = null;
+let builderLoad = null;
+function loadBuilder() {
+  builderLoad ??= import('./builder.js')
+    .then((m) => { builder = m.initBuilder({ gl, mobile, store, shotFor, onAdded: () => bag.open() }); return builder; })
+    .catch((err) => { console.error('Gift box builder failed to load', err); return null; });
+  return builderLoad;
+}
+function goGift(id) {
+  $('#gift').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  loadBuilder().then((b) => id && b?.gift(id));
+}
+new IntersectionObserver(([en], obs) => {
+  if (!en.isIntersecting) return;
+  obs.disconnect();
+  loadBuilder();
+}, { rootMargin: '1200px' }).observe($('#gift'));
+
+initShop({ grid, filters: $('#filters'), store, onGift: goGift });
+const shotFor = (id) => shots?.[DESIGNS.findIndex((d) => d.id === id)] ?? null;
+const bag = initBag({ store, shotFor, onBuild: () => goGift() });
 
 // Product shots, rendered once and shared by the collection and the sheet.
-let shots = null;
 function ensureShots() {
   if (shots || !gl) return shots;
   try {
     shots = renderThumbs(DESIGNS, mobile ? 420 : 560);
     grid.querySelectorAll('.shot img').forEach((img, i) => { img.src = shots[i]; });
+    bag.refresh();
+    builder?.refreshShots?.();
   } catch (err) {
     console.error('Product shots failed', err);
     root.classList.add('no-shots');
@@ -140,11 +155,10 @@ function openSheet(type, x, y) {
   $('#sheet-kind').textContent = t.label;
   $('#sheet-count').textContent = `${items.length} selected ${items.length === 1 ? 'piece' : 'pieces'}`;
   $('#sheet-list').innerHTML = items.map(({ d, i }) => {
-    const finish = `${METALS[d.metal].label}, ${STONES[d.stone].label}`;
-    const msg = `Hi Sneh Surngar, I would like to enquire about ${d.name} (${t.one}, ${finish}).`;
+    const finish = finishOf(d);
     const img = imgs?.[i] ? `<img src="${imgs[i]}" alt="${d.name}, ${t.one} in ${finish}">` : '';
     return `<li class="tile">${img}<div class="info"><h3>${d.name}</h3><p>${finish}</p>
-      <a class="pill" href="${waLink(msg)}" target="_blank" rel="noopener">Enquire</a></div></li>`;
+      <button type="button" class="pill" data-add="${d.id}">Add · ${formatINR(d.price)}</button></div></li>`;
   }).join('');
   origin = { x: x ?? innerWidth / 2, y: y ?? innerHeight / 2 };
   lastFocus = document.activeElement;
@@ -176,17 +190,19 @@ $('#sheet-close').addEventListener('click', () => closeSheet());
 sheet.addEventListener('click', (e) => { if (e.target === sheet || e.target === dim) closeSheet(); });
 $('#sheet-all').addEventListener('click', (e) => {
   e.preventDefault();
-  closeSheet(() => $('#collection').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }));
+  closeSheet(() => $('#shop').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }));
+});
+$('#sheet-list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-add]');
+  if (!b) return;
+  const d = DESIGNS.find((x) => x.id === b.dataset.add);
+  store.update((bg) => addItem(bg, d.id));
+  toast(`${d.name} added to your bag`);
 });
 document.addEventListener('keydown', (e) => {
   if (sheet.hidden) return;
   if (e.key === 'Escape') closeSheet();
-  if (e.key === 'Tab') { // keep focus inside the sheet
-    const f = [...panel.querySelectorAll('button, a[href]')];
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
+  trapTab(panel, e);
 });
 addEventListener('scroll', () => { if (!sheet.hidden && Math.abs(scrollY - openScrollY) > 40) closeSheet(); }, { passive: true });
 

@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sneh Surngar | Artificial jewellery made with affection</title>
-<meta name="description" content="Sneh Surngar is an online artificial jewellery brand: rings, necklaces, earrings and bracelets in gold, rose gold and silver tone. Watch a jewel being made, then design your own.">
+<meta name="description" content="Sneh Surngar: artificial jewellery rings, necklaces, earrings and bracelets in gold, rose gold and silver tone. Build a gift box of 2, 3 or 4 pieces and save up to 20%.">
+<meta property="og:title" content="Sneh Surngar | Jewellery gift boxes">
+<meta property="og:description" content="Build a gift box of 2, 3 or 4 pieces and save up to 20%. Buy more, save more.">
+<meta property="og:type" content="website">
 <meta name="theme-color" content="#07100d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/shop.css">
+<link rel="stylesheet" href="css/builder.css">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -21,12 +26,18 @@
 <header class="nav">
   <a class="brand" href="#top">Sneh <em>Surngar</em></a>
   <nav>
+    <a href="#gift">Gift boxes</a>
+    <a href="#shop">Shop</a>
     <a href="#story">The making</a>
-    <a href="#collection">Collection</a>
-    <a href="#about">About</a>
-    <a href="#order">Order</a>
+    <a href="#faq">Help</a>
   </nav>
-  <a class="btn sm" data-wa>WhatsApp</a>
+  <div class="nav-end">
+    <a class="btn sm nav-wa" data-wa>WhatsApp</a>
+    <button type="button" id="bag-open" class="glass bag-btn" aria-label="Open bag, 0 pieces">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <span id="bag-count" class="bag-count" hidden>0</span>
+    </button>
+  </div>
 </header>
 
 <main id="top">
@@ -38,7 +49,7 @@
       <article class="chap hero" data-a="-1" data-b="0.07">
         <p class="eyebrow">Artificial jewellery, made with affection</p>
         <h1>Sneh <em>Surngar</em></h1>
-        <p>Rings, necklaces, earrings and bracelets. Scroll to watch one jewel being made.</p>
+        <p>Rings, necklaces, earrings and bracelets in gift boxes you fill yourself. Scroll to watch one jewel being made.</p>
       </article>
       <article class="chap" data-a="0.05" data-b="0.18">
         <p class="eyebrow">01 Sketch</p>
@@ -66,6 +77,7 @@
           <button type="button" class="glass chip" data-type="earrings">Earrings</button>
           <button type="button" class="glass chip" data-type="bracelet">Bracelets</button>
         </div>
+        <a class="btn sm gift-cta" href="#gift">Build your own gift box</a>
       </article>
     </div>
 
@@ -74,13 +86,37 @@
   </div>
 </section>
 
-<section id="collection" class="paper sec">
+<section id="gift" class="gift sec">
   <div class="wrap">
-    <p class="eyebrow dark rv">The collection</p>
+    <p class="eyebrow rv">Gift boxes</p>
+    <h2 class="rv">Fill a box. <em>Save as it fills.</em></h2>
+    <p class="lede rv">Choose a box for 2, 3 or 4 pieces, fill each tray, tie it with a ribbon and add a note. The bigger the box, the bigger the saving.</p>
+    <ul class="offers rv" id="offers"></ul>
+    <div class="builder" id="builder">
+      <div class="b-stage">
+        <canvas id="gift-canvas" aria-label="3D preview of your gift box"></canvas>
+        <p class="b-tip" id="b-tip" aria-live="polite"></p>
+      </div>
+      <div class="b-panel glass">
+        <ol class="b-steps" id="b-steps"></ol>
+        <div class="b-body" id="b-body"></div>
+        <div class="b-quote" id="b-quote" aria-live="polite"></div>
+        <div class="b-nav">
+          <button type="button" class="link" id="b-back">Back</button>
+          <button type="button" class="btn sm gold" id="b-next">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="shop" class="paper sec">
+  <div class="wrap">
+    <p class="eyebrow dark rv">The shop</p>
     <h2 class="rv">Selected pieces.</h2>
-    <p class="lede rv">A small, chosen range. Tap Enquire to ask about any piece on WhatsApp.</p>
+    <p class="lede rv">A small, chosen range. Buy 5 pieces and save 5% on everything, buy 8 and save 10%. Gift box savings come on top.</p>
+    <div class="filters rv" id="filters" role="group" aria-label="Filter by type"></div>
     <div id="designs" class="cards"></div>
-    <p class="fine note rv">Rates and delivery details are shared on WhatsApp.</p>
   </div>
 </section>
 
@@ -94,7 +130,7 @@
     <ul class="pillars">
       <li class="rv"><h3>Plated to stay bright</h3><p>Anti-tarnish plating in gold, rose gold and silver tone.</p></li>
       <li class="rv"><h3>Light enough for every day</h3><p>Designs that feel as good as they look, from office to wedding.</p></li>
-      <li class="rv"><h3>Gift ready</h3><p>Every order is packed with care, ready to hand over.</p></li>
+      <li class="rv"><h3>Gift ready</h3><p>Every gift box is tied with satin ribbon, with your note inside the lid.</p></li>
     </ul>
   </div>
 </section>
@@ -104,10 +140,26 @@
     <p class="eyebrow dark rv">How to order</p>
     <h2 class="rv">Three easy steps.</h2>
     <ol class="steps">
-      <li class="rv"><span>1</span><h3>Choose</h3><p>Pick a piece from the collection above.</p></li>
-      <li class="rv"><span>2</span><h3>Message us</h3><p>Tap Enquire. The piece name arrives on WhatsApp ready to send.</p></li>
-      <li class="rv"><span>3</span><h3>Delivered</h3><p>We confirm the details and send it to your door.</p></li>
+      <li class="rv"><span>1</span><h3>Fill your bag</h3><p>Add pieces from the shop, or build a gift box of 2, 3 or 4.</p></li>
+      <li class="rv"><span>2</span><h3>Send it on WhatsApp</h3><p>Tap Place order. Your bag, savings and total arrive ready to send.</p></li>
+      <li class="rv"><span>3</span><h3>Confirm and receive</h3><p>We confirm availability, payment and delivery, then send it to your door.</p></li>
     </ol>
+  </div>
+</section>
+
+<section id="faq" class="paper alt sec">
+  <div class="wrap faq">
+    <div class="rv">
+      <p class="eyebrow dark">Help</p>
+      <h2>Good to know.</h2>
+    </div>
+    <div class="qa">
+      <details class="rv"><summary>How do the savings work?</summary><p>A Jodi box takes 10% off its 2 pieces, a Trio 15% off its 3, and a Khazana 20% off its 4 with the box free. On top of that, 5 or more pieces in your bag take 5% off everything, and 8 or more take 10% off.</p></details>
+      <details class="rv"><summary>What are the pieces made of?</summary><p>Our pieces are artificial (imitation) jewellery with gold, rose gold or silver tone plating, set with American diamond or coloured stones.</p></details>
+      <details class="rv"><summary>How do I pay?</summary><p>Send your bag on WhatsApp. We confirm availability and share the payment options with you there.</p></details>
+      <details class="rv"><summary>How long does delivery take?</summary><p>Delivery time and charges depend on your pin code. We confirm both on WhatsApp before you pay.</p></details>
+      <details class="rv"><summary>Can I add a message?</summary><p>Yes. Every gift box carries your note in gold lettering, and the name of the person it is for.</p></details>
+    </div>
   </div>
 </section>
 </main>
@@ -134,8 +186,33 @@
       </button>
     </header>
     <ul id="sheet-list" class="sheet-list"></ul>
-    <a class="sheet-all" id="sheet-all" href="#collection">See all pieces</a>
+    <a class="sheet-all" id="sheet-all" href="#shop">See all pieces</a>
   </section>
+</div>
+
+<div id="bag" class="bag" hidden>
+  <div class="bag-dim"></div>
+  <aside class="bag-panel glass tint" role="dialog" aria-modal="true" aria-labelledby="bag-title">
+    <header class="bag-head">
+      <div>
+        <p class="eyebrow" id="bag-title-count">Empty</p>
+        <h2 id="bag-title">Your bag</h2>
+      </div>
+      <button type="button" id="bag-close" class="glass glass-btn" aria-label="Close bag">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <ul id="bag-list" class="bag-list"></ul>
+    <div id="bag-sum" class="bag-sum" hidden>
+      <p class="bag-hint" id="bag-hint"></p>
+      <p class="bag-tiers" id="bag-tiers"></p>
+      <dl id="bag-lines" class="bag-lines"></dl>
+      <div class="bag-total"><span>Total</span><b id="bag-total"></b></div>
+      <p class="bag-saved" id="bag-saved"></p>
+      <a id="bag-order" class="btn gold wide" target="_blank" rel="noopener">Place order on WhatsApp</a>
+      <button type="button" id="bag-clear" class="link">Empty the bag</button>
+    </div>
+  </aside>
 </div>
 
 <script type="module" src="js/main.js"></script>
