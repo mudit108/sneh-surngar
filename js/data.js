@@ -23,16 +23,49 @@ export const TYPES = [
   { key: 'bracelet', label: 'Bracelets', one: 'bracelet' },
 ];
 
+// Selected pieces. Prices are sample prices in rupees: edit them here, nowhere else.
 export const DESIGNS = [
-  { name: 'Aarohi Solitaire', type: 'ring', metal: 'gold', stone: 'clear', line: 'One bright stone in a warm gold tone band.' },
-  { name: 'Rubaiyat Ring', type: 'ring', metal: 'rose', stone: 'ruby', line: 'A deep red stone on rose gold tone.' },
-  { name: 'Moti Mala', type: 'necklace', metal: 'gold', stone: 'clear', line: 'Pearl beads with a sparkling drop.' },
-  { name: 'Noor Pendant', type: 'necklace', metal: 'silver', stone: 'sapphire', line: 'A blue drop on a fine silver tone chain.' },
-  { name: 'Jhilmil Drops', type: 'earrings', metal: 'gold', stone: 'emerald', line: 'Green drops that move with you.' },
-  { name: 'Chandni Studs', type: 'earrings', metal: 'silver', stone: 'clear', line: 'Moonlight studs for every day.' },
-  { name: 'Tara Line', type: 'bracelet', metal: 'silver', stone: 'clear', line: 'A full line of sparkle around the wrist.' },
-  { name: 'Gulab Cuff', type: 'bracelet', metal: 'rose', stone: 'ruby', line: 'Rose gold tone with red stones.' },
+  { id: 'aarohi', name: 'Aarohi Solitaire', type: 'ring', metal: 'gold', stone: 'clear', price: 449, line: 'One bright stone in a warm gold tone band.' },
+  { id: 'rubaiyat', name: 'Rubaiyat Ring', type: 'ring', metal: 'rose', stone: 'ruby', price: 499, line: 'A deep red stone on rose gold tone.' },
+  { id: 'neelam', name: 'Neelam Band', type: 'ring', metal: 'silver', stone: 'sapphire', price: 399, line: 'A cool blue stone on a slim silver tone band.' },
+  { id: 'moti', name: 'Moti Mala', type: 'necklace', metal: 'gold', stone: 'clear', price: 899, line: 'Pearl beads with a sparkling drop.' },
+  { id: 'noor', name: 'Noor Pendant', type: 'necklace', metal: 'silver', stone: 'sapphire', price: 749, line: 'A blue drop on a fine silver tone chain.' },
+  { id: 'panna', name: 'Panna Mala', type: 'necklace', metal: 'gold', stone: 'emerald', price: 849, line: 'Pearls with a green drop for festive days.' },
+  { id: 'jhilmil', name: 'Jhilmil Drops', type: 'earrings', metal: 'gold', stone: 'emerald', price: 549, line: 'Green drops that move with you.' },
+  { id: 'chandni', name: 'Chandni Studs', type: 'earrings', metal: 'silver', stone: 'clear', price: 349, line: 'Moonlight studs for every day.' },
+  { id: 'laali', name: 'Laali Drops', type: 'earrings', metal: 'rose', stone: 'ruby', price: 499, line: 'Small red drops in rose gold tone.' },
+  { id: 'tara', name: 'Tara Line', type: 'bracelet', metal: 'silver', stone: 'clear', price: 649, line: 'A full line of sparkle around the wrist.' },
+  { id: 'gulab', name: 'Gulab Cuff', type: 'bracelet', metal: 'rose', stone: 'ruby', price: 699, line: 'Rose gold tone with red stones.' },
+  { id: 'sona', name: 'Sona Bangle', type: 'bracelet', metal: 'gold', stone: 'emerald', price: 599, line: 'A gold tone bangle set with green stones.' },
 ];
+
+// Gift boxes. off = discount on the pieces inside, fee = packaging price in rupees.
+export const BOXES = [
+  { key: 'jodi', name: 'Jodi', size: 2, off: 0.1, fee: 149, line: 'A slim box with a drawer that slides out on a silk tassel.' },
+  { key: 'trio', name: 'Trio', size: 3, off: 0.15, fee: 149, line: 'A round hatbox with a lift-off lid and a satin bow.' },
+  { key: 'khazana', name: 'Khazana', size: 4, off: 0.2, fee: 0, line: 'Our four-tray treasure box with a mirror in the lid.' },
+];
+
+export const BOX_COLOURS = {
+  ivory: { label: 'Ivory', color: 0xefe5cf, css: '#efe5cf' },
+  emerald: { label: 'Emerald', color: 0x14513f, css: '#14513f' },
+  sindoor: { label: 'Sindoor', color: 0x9e2231, css: '#9e2231' },
+};
+
+export const RIBBONS = {
+  emerald: { label: 'Emerald satin', color: 0x0c4433, sheen: 0x63d3a6, css: '#0c4433' },
+  gold: { label: 'Gold satin', color: 0xb88a2c, sheen: 0xffe2a0, css: '#c99a3a' },
+  blush: { label: 'Blush satin', color: 0xd99a9a, sheen: 0xffe0e0, css: '#d99a9a' },
+};
+
+// Extra discount on every piece in the bag once it holds this many pieces (largest first).
+export const MULTIBUY = [
+  { min: 8, off: 0.1 },
+  { min: 5, off: 0.05 },
+];
+
+export const NOTE_MAX = 60;
+export const NAME_MAX = 24;
 
 // Story stages: [label, start progress]
 export const STAGES = [
