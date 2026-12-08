@@ -7,7 +7,7 @@ import { priceBag } from '../js/pricing.js';
 import { DESIGNS, BOXES } from '../js/data.js';
 
 const giftBox = (over = {}) => ({
-  uid: 'b1', box: 'jodi', pieces: ['aarohi', 'chandni'], colour: 'ivory', ribbon: 'champagne', to: 'Priya', note: 'Happy birthday', ...over,
+  uid: 'b1', box: 'jodi', pieces: ['aarohi', 'rang'], colour: 'ivory', ribbon: 'champagne', to: 'Priya', note: 'Happy birthday', ...over,
 });
 
 test('adding the same piece twice raises its quantity and leaves the old bag untouched', () => {
@@ -55,13 +55,13 @@ test('sanitize keeps a good saved bag and drops anything broken or unknown', () 
 });
 
 test('the WhatsApp order lists every piece, the box details, the savings and the total', () => {
-  const bag = addBox(addItem(emptyBag(), 'moti'), giftBox());
+  const bag = addBox(addItem(emptyBag(), 'kahwa'), giftBox());
   const priced = priceBag(bag);
   const msg = orderMessage(priced);
-  assert.match(msg, /Moti Mala/);
+  assert.match(msg, /Kahwa Pendant/);
   assert.match(msg, /Jodi gift box/);
-  assert.match(msg, /Aarohi Solitaire/);
-  assert.match(msg, /Chandni Studs/);
+  assert.match(msg, /Aarohi Rings/);
+  assert.match(msg, /Rang Studs/);
   assert.match(msg, /Blush ivory box, Champagne satin ribbon/);
   assert.match(msg, /For: Priya/);
   assert.match(msg, /Message: "Happy birthday"/);
@@ -73,7 +73,7 @@ test('the WhatsApp order lists every piece, the box details, the savings and the
 });
 
 test('the order mentions the multi-buy discount once it applies', () => {
-  const bag = setQty(addItem(emptyBag(), 'chandni'), 'chandni', 5);
+  const bag = setQty(addItem(emptyBag(), 'rang'), 'rang', 5);
   const msg = orderMessage(priceBag(bag));
   assert.match(msg, /Multi-buy 40% off/);
 });

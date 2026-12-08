@@ -4,7 +4,9 @@ import { formatINR } from './pricing.js';
 import { addItem } from './cart.js';
 import { $$, toast } from './dom.js';
 
-export const finishOf = (d) => `${METALS[d.metal].label}, ${STONES[d.stone].label}`;
+export const finishOf = (d) => d.finish ?? [METALS[d.metal].label, STONES[d.stone].label].filter(Boolean).join(', ');
+export const swatches = (d) => [METALS[d.metal].css, STONES[d.stone].css].filter(Boolean)
+  .map((c) => `<i style="--c:${c}"></i>`).join('');
 export const typeOne = (d) => TYPES.find((t) => t.key === d.type).label.replace(/s$/, '');
 
 function card(d) {
@@ -15,7 +17,7 @@ function card(d) {
       <p class="kind">${typeOne(d)}</p>
       <h3>${d.name}</h3>
       <p>${d.line}</p>
-      <p class="finish"><i style="--c:${METALS[d.metal].css}"></i><i style="--c:${STONES[d.stone].css}"></i>${finishOf(d)}</p>
+      <p class="finish">${swatches(d)}${finishOf(d)}</p>
       <p class="price">${formatINR(d.price)}</p>
       <div class="acts">
         <button type="button" class="btn dark sm" data-add="${d.id}">Add to bag</button>

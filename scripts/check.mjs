@@ -1,7 +1,7 @@
 // Copy and config checks. Run: node scripts/check.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { DESIGNS, BOXES, MULTIBUY, DELIVERY } from '../js/data.js';
+import { DESIGNS, BOXES, MULTIBUY, DELIVERY, METALS, STONES, TYPES, photosOf } from '../js/data.js';
 
 const files = ['index.html', 'js/data.js', 'js/main.js', 'js/builder.js', 'js/bagui.js', 'js/shop.js', 'js/order.js'];
 const text = files.map((f) => [f, readFileSync(f, 'utf8')]);
@@ -20,7 +20,15 @@ if (!/export const PHONE = '\d{10,13}'/.test(data)) problems.push('js/data.js: P
 
 for (const d of DESIGNS) {
   if (!Number.isInteger(d.price) || d.price <= 0) problems.push(`js/data.js: ${d.id} has no valid price`);
+  if (!METALS[d.metal] || !STONES[d.stone]) problems.push(`js/data.js: ${d.id} has an unknown metal or stone`);
+  if (!TYPES.some((t) => t.key === d.type)) problems.push(`js/data.js: ${d.id} has an unknown type`);
+  if (!d.style) problems.push(`js/data.js: ${d.id} has no 3D style`);
+  if (!(d.photos >= 1)) problems.push(`js/data.js: ${d.id} has no real photos`);
+  for (const p of photosOf(d)) {
+    for (const f of [p.src, p.small]) if (!existsSync(f)) problems.push(`${d.id}: missing photo ${f}`);
+  }
 }
+if (new Set(DESIGNS.map((d) => d.id)).size !== DESIGNS.length) problems.push('js/data.js: design ids are not unique');
 for (const b of BOXES) {
   if (!(b.fee >= 0) || ![2, 3, 4].includes(b.size)) problems.push(`js/data.js: box ${b.key} is malformed`);
 }

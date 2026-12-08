@@ -1,0 +1,35 @@
+# Real photo crops. One line per output photo:
+#   id  source-file  x  y  size  lift
+# x, y = top-left corner as a fraction of the (upright) photo's width and height.
+# size = side of the square crop as a fraction of the width. lift 1 = brighten and warm.
+# Sources live in the drive folder (not in git). Run: scripts/photos.sh
+kahwa      _BAJ7894.JPG   0.16 0.50 0.50 1
+kahwa      _BAJ7887.JPG   0.28 0.46 0.34 1
+teendil    teendil-phone.png 0.19 0.00 0.62 0
+trikon     IMG_1357.jpg   0.15 0.35 0.70 0
+trikon     IMG_1356.jpg   0.10 0.30 0.80 0
+titli      _BAJ7953.JPG   0.30 0.48 0.45 1
+titli      _BAJ7958.JPG   0.12 0.30 0.45 1
+patti      _BAJ7989.JPG   0.15 0.30 0.75 1
+belpanna   _BAJ7940.JPG   0.00 0.26 0.70 1
+belpanna   _BAJ7945.JPG   0.00 0.40 0.45 1
+belgulabi  _BAJ7945.JPG   0.58 0.13 0.42 1
+belgulabi  _BAJ7887.JPG   0.62 0.36 0.34 1
+sutra      _BAJ7978.JPG   0.35 0.26 0.60 1
+lehar      _BAJ7925.JPG   0.13 0.55 0.55 1
+chaarjodi  _BAJ7933.JPG   0.07 0.40 0.65 1
+laal       _BAJ7874.JPG   0.12 0.68 0.42 1
+rang       _BAJ7918.JPG   0.00 0.16 1.00 1
+aarohi     _BAJ7887.JPG   0.24 0.67 0.56 1
+aarohi     _BAJ7964.JPG   0.38 0.68 0.35 1
+tara       _BAJ7958.JPG   0.35 0.60 0.45 1
+titlibangle _BAJ7903.JPG  0.30 0.60 0.45 1
+titlibangle _BAJ7903.JPG  0.20 0.52 0.70 1
+gulabi     _BAJ7964.JPG   0.40 0.14 0.45 1
+gulabi     _BAJ7978.JPG   0.50 0.62 0.45 1
+gulabi     _BAJ7903.JPG   0.18 0.70 0.45 1
+kada       _BAJ7903.JPG   0.45 0.66 0.50 1
+chaukor    _BAJ7874.JPG   0.42 0.60 0.55 1
+chaukor    _BAJ7880.JPG   0.42 0.36 0.58 1
+belkangan  _BAJ7911.JPG   0.10 0.50 0.55 1
+teenlady   _BAJ7880.JPG   0.06 0.25 0.55 1
