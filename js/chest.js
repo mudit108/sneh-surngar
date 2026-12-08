@@ -90,7 +90,7 @@ export function makeChest(jewelMats, { seg: quality = 10, display = true, paper 
 
   // Display pieces in slots 1..3 for the story, each in a pop group so they can scale in.
   const make = display ? [
-    [SLOTS[1], fit(makeNecklace(jewelMats, { seg: quality, style: 'beads' }), 1.9), 0.08],
+    [SLOTS[1], fit(makeNecklace(jewelMats, { seg: quality, style: 'beads' }), 1.25), 0.08],
     [SLOTS[2], fit(makeEarrings(jewelMats, { seg: quality }), 1.2), 0.08],
     [SLOTS[3], fit(makeBracelet(jewelMats, { seg: quality }), 1.5), 0.1],
   ] : [];

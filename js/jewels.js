@@ -2,6 +2,7 @@
 // room environment gives them sparkle without costly refraction.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { makeBeadPendant } from './kahwa.js';
 
 export function makeEnv(renderer) {
   const pm = new THREE.PMREMGenerator(renderer);
@@ -76,55 +77,6 @@ export function makeRing(mats, { seg = 10 } = {}) {
   g.add(shoulders);
 
   g.userData = { band, gem: main, claws, shoulders, gemY, gemR: r };
-  return g;
-}
-
-// Fine snake chain, faceted gold beads at the front and an oval smoky
-// cabochon in a gold bezel (modelled on the brand's photographed piece).
-function makeBeadPendant(mats) {
-  const g = new THREE.Group();
-  const pts = [];
-  for (let i = 0; i <= 40; i++) {
-    const u = (2 * i) / 40 - 1;
-    // the pendant's weight pulls the beaded front into a small U
-    pts.push(new THREE.Vector3(u * 1.5, 1.5 * u * u - 1.5 - 0.32 * Math.exp(-((u / 0.2) ** 2)), 0));
-  }
-  const curve = new THREE.CatmullRomCurve3(pts);
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 200, 0.016, 6), mats.metal));
-
-  const n = 11;
-  const beads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), mats.metal, n);
-  const m = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const one = new THREE.Vector3(1, 1, 1);
-  for (let i = 0; i < n; i++) {
-    const p = curve.getPoint(0.4 + (0.2 * i) / (n - 1));
-    q.setFromEuler(new THREE.Euler(0.6 + i * 0.9, 0.4 + i * 1.3, i * 0.7));
-    beads.setMatrixAt(i, m.compose(p, q, one));
-  }
-  g.add(beads);
-
-  const bail = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 20), mats.metal);
-  bail.position.y = -1.9;
-  g.add(bail);
-
-  const pendant = new THREE.Group();
-  pendant.position.y = -2.22;
-  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 12, 48), mats.metal);
-  bezel.scale.y = 1.25;
-  const back = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 40), mats.metal);
-  back.rotation.x = Math.PI / 2;
-  back.scale.set(1, 1, 1.25);
-  back.position.z = -0.03;
-  mats.cab ??= new THREE.MeshPhysicalMaterial({
-    color: 0x2a120a, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05,
-    sheen: 0.6, sheenColor: new THREE.Color(0x8a5a3a), envMapIntensity: 1.6,
-  });
-  const cab = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 20), mats.cab);
-  cab.scale.set(1, 1.25, 0.45);
-  cab.position.z = 0.01;
-  pendant.add(back, bezel, cab);
-  g.add(pendant);
   return g;
 }
 
