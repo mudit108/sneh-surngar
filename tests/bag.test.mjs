@@ -65,7 +65,9 @@ test('the WhatsApp order lists every piece, the box details, the savings and the
   assert.match(msg, /Blush ivory box, Champagne satin ribbon/);
   assert.match(msg, /For: Priya/);
   assert.match(msg, /Message: "Happy birthday"/);
-  assert.match(msg, /Box saving 10%/);
+  assert.match(msg, /Multi-buy 20% off/); // 2 box pieces + 1 loose piece
+  assert.match(msg, /Deliver to: Outside Surat/);
+  assert.match(msg, /Delivery: (Free|₹150)/);
   assert.ok(msg.includes(`Total: ₹${priced.total.toLocaleString('en-IN')}`));
   assert.ok(!msg.includes('—'));
 });
@@ -73,5 +75,5 @@ test('the WhatsApp order lists every piece, the box details, the savings and the
 test('the order mentions the multi-buy discount once it applies', () => {
   const bag = setQty(addItem(emptyBag(), 'chandni'), 'chandni', 5);
   const msg = orderMessage(priceBag(bag));
-  assert.match(msg, /Multi-buy 5% off/);
+  assert.match(msg, /Multi-buy 40% off/);
 });

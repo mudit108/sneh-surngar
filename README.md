@@ -1,4 +1,4 @@
-# Sneh Surngar
+# Sneh Shringar
 
 Scroll-driven 3D story site and shop for an artificial jewellery brand (rings, necklaces, earrings, bracelets), with a 3D gift box builder and a bag that checks out on WhatsApp.
 Spec: `docs/superpowers/specs/2026-12-07-sneh-surngar-design.md`. Plan: `docs/superpowers/plans/2026-12-07-sneh-surngar.md`.
@@ -21,8 +21,9 @@ Open http://localhost:4174 (ES modules need a server; `file://` will not work). 
 - Gift boxes: `js/boxparts.js` (shared box pieces: linen, ribbon, bow, lettering), `js/boxes.js` (Jodi drawer box, Trio hatbox, Khazana chest), `js/builder3d.js` (the turntable scene), `js/builder.js` (the 4 step builder). `css/builder.css`. The builder loads only when you scroll near it.
 
 ## Pricing rules
-- Jodi (2 pieces) 10% off, Trio (3) 15% off, packaging ₹149. Khazana (4) 20% off with the box free.
-- Multi-buy across the whole bag: 5+ pieces 5% off, 8+ pieces 10% off, on piece amounts after box savings (not on packaging).
+- Multi-buy across the whole bag, gift box pieces included: 2 pieces 10% off, 3 pieces 20% off, 4 or more 40% off. Set in `MULTIBUY`.
+- Gift boxes have no discount of their own. Packaging: Jodi and Trio ₹149, Khazana free.
+- Delivery (`DELIVERY`): free in Surat (the customer picks Surat in the bag), otherwise ₹150 when the order after discount is under ₹1,000, free from ₹1,000.
 - Prices are samples until the brand confirms them. Tests: `node --test tests/*.test.mjs`.
 
 ## Before launch

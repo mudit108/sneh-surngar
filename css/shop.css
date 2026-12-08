@@ -65,6 +65,11 @@
 .bag-sum[hidden]{display:none}
 .bag-hint{font-size:.82rem;color:var(--gold-soft);padding:9px 12px;border-radius:12px;background:rgba(216,188,138,.12);box-shadow:inset 0 0 0 1px rgba(241,224,192,.3)}
 .bag-tiers{font-size:.7rem;color:#b9a397;letter-spacing:.04em}
+.bag-city{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.74rem;color:#dccbc0}
+.bag-city span{margin-right:4px}
+.bag-city button{font:inherit;font-size:.74rem;color:inherit;padding:7px 12px;border-radius:999px;border:0;cursor:pointer;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.bag-city button[aria-checked="true"]{background:var(--gold-soft);color:var(--night);box-shadow:none}
 .bag-lines{display:grid;gap:4px;font-size:.85rem}
 .bag-lines div{display:flex;justify-content:space-between}
 .bag-lines dd{margin:0}

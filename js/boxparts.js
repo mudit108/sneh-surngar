@@ -91,7 +91,7 @@ const GOLD_FONT = '"Cormorant Garamond", Georgia, serif';
 
 // Two lines of gold lettering (a name above, a message below) on a transparent canvas.
 // 'lid' puts them at the top and bottom of a lid lining; 'strip' stacks them on a narrow band.
-export function lettering(w = 1024, h = 660, top = 'Sneh Surngar', bottom = 'Made with sneh, worn with joy.', layout = 'lid') {
+export function lettering(w = 1024, h = 660, top = 'Sneh Shringar', bottom = 'Made with sneh, worn with joy.', layout = 'lid') {
   const L = layout === 'strip'
     ? { y1: 0.36, f1: 0.38, y2: 0.8, f2: 0.2 }
     : { y1: 0.125, f1: 0.145, y2: 0.89, f2: 0.062 };
@@ -152,7 +152,7 @@ export function foilText(text, w, h, px) {
 
 export function foilMark(width, height) {
   return new THREE.MeshStandardMaterial({
-    map: foilText('Sneh Surngar', 1024, Math.round((1024 * height) / width), 150),
+    map: foilText('Sneh Shringar', 1024, Math.round((1024 * height) / width), 150),
     transparent: true, alphaTest: 0.35, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.6,
   });
 }

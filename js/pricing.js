@@ -1,11 +1,11 @@
-// All price rules in one place: gift box discounts, multi-buy discounts and box fees.
+// All price rules in one place: multi-buy discounts, box packaging and delivery.
 // Pure functions with no DOM or 3D, so they run in the browser and in node tests.
 import * as DATA from './data.js';
 
 const MAX_QTY = 20;
 const round = (n) => Math.round(n);
 
-const defaults = () => ({ DESIGNS: DATA.DESIGNS, BOXES: DATA.BOXES, MULTIBUY: DATA.MULTIBUY });
+const defaults = () => ({ DESIGNS: DATA.DESIGNS, BOXES: DATA.BOXES, MULTIBUY: DATA.MULTIBUY, DELIVERY: DATA.DELIVERY });
 
 export function formatINR(n) {
   return `₹${Math.round(n).toLocaleString('en-IN')}`;
@@ -17,14 +17,15 @@ export function nextTier(count, tiers) {
   return up ? { need: up.min - count, off: up.off } : null;
 }
 
-function tierFor(count, tiers) {
+export function tierFor(count, tiers = DATA.MULTIBUY) {
   const hit = [...tiers].sort((a, b) => b.min - a.min).find((t) => count >= t.min);
   return hit ? hit.off : 0;
 }
 
 const byId = (designs) => new Map(designs.map((d) => [d.id, d]));
 
-// Price of one box, whether or not every tray is filled yet. Empty trays are null.
+// Price of one box while it is built, at the multi-buy rate its own pieces reach.
+// In the bag the discount comes from every piece in the bag, so it can only go up.
 export function boxQuote(boxKey, pieceIds, cat = defaults()) {
   const box = cat.BOXES.find((b) => b.key === boxKey);
   if (!box) throw new Error(`Unknown gift box: ${boxKey}`);
@@ -32,7 +33,8 @@ export function boxQuote(boxKey, pieceIds, cat = defaults()) {
   const pieces = pieceIds.map((id) => designs.get(id) || null);
   const filled = pieces.filter(Boolean);
   const piecesFull = filled.reduce((s, d) => s + d.price, 0);
-  const boxSave = round(piecesFull * box.off);
+  const off = tierFor(box.size, cat.MULTIBUY);
+  const save = round(piecesFull * off);
   return {
     box,
     pieces,
@@ -40,13 +42,22 @@ export function boxQuote(boxKey, pieceIds, cat = defaults()) {
     filled: filled.length,
     complete: filled.length === box.size && pieces.length === box.size,
     piecesFull,
-    boxSave,
+    off,
+    save,
     fee: box.fee,
-    total: piecesFull - boxSave + box.fee,
+    total: piecesFull - save + box.fee,
   };
 }
 
-// Prices a whole bag: { items: [{ id, qty }], boxes: [{ uid, box, pieces, ... }] }.
+// Delivery: free in Surat, free when the order (after discount) reaches freeFrom, else the fee.
+function deliveryFor(goods, surat, rule) {
+  if (goods <= 0) return { delivery: 0, deliveryFree: null, deliveryNeed: 0 };
+  if (surat) return { delivery: 0, deliveryFree: 'surat', deliveryNeed: 0 };
+  if (goods >= rule.freeFrom) return { delivery: 0, deliveryFree: 'over', deliveryNeed: 0 };
+  return { delivery: rule.fee, deliveryFree: null, deliveryNeed: rule.freeFrom - goods };
+}
+
+// Prices a whole bag: { items: [{ id, qty }], boxes: [{ uid, box, pieces, ... }], surat }.
 export function priceBag(bag, cat = defaults()) {
   const designs = byId(cat.DESIGNS);
   let dropped = 0;
@@ -62,30 +73,31 @@ export function priceBag(bag, cat = defaults()) {
     if (!cat.BOXES.some((x) => x.key === b.box)) { dropped += 1; return []; }
     const q = boxQuote(b.box, b.pieces || [], cat);
     if (!q.complete) { dropped += 1; return []; }
-    return [{ kind: 'box', ...b, ...q, pieces: q.pieces }];
+    return [{ kind: 'box', ...b, ...q, pieces: q.pieces, total: q.piecesFull + q.fee }];
   });
 
-  const itemsFull = itemLines.reduce((s, l) => s + l.total, 0);
-  const boxPiecesFull = boxLines.reduce((s, l) => s + l.piecesFull, 0);
-  const boxSaves = boxLines.reduce((s, l) => s + l.boxSave, 0);
+  const piecesFull = itemLines.reduce((s, l) => s + l.total, 0) + boxLines.reduce((s, l) => s + l.piecesFull, 0);
   const fees = boxLines.reduce((s, l) => s + l.fee, 0);
   const pieceCount = itemLines.reduce((s, l) => s + l.qty, 0) + boxLines.reduce((s, l) => s + l.size, 0);
 
   const multiOff = tierFor(pieceCount, cat.MULTIBUY);
-  const multiSave = round((itemsFull + boxPiecesFull - boxSaves) * multiOff);
-  const subtotal = itemsFull + boxPiecesFull + fees;
-  const savings = boxSaves + multiSave;
+  const multiSave = round(piecesFull * multiOff);
+  const subtotal = piecesFull + fees;
+  const goods = subtotal - multiSave;
+  const ship = deliveryFor(goods, Boolean(bag.surat), cat.DELIVERY);
 
   return {
     lines: [...itemLines, ...boxLines],
     pieceCount,
     subtotal,
-    boxSaves,
     fees,
     multiOff,
     multiSave,
-    savings,
-    total: subtotal - savings,
+    savings: multiSave,
+    goods,
+    ...ship,
+    surat: Boolean(bag.surat),
+    total: goods + ship.delivery,
     hint: nextTier(pieceCount, cat.MULTIBUY),
     dropped,
   };

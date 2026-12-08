@@ -1,7 +1,7 @@
 // Copy and config checks. Run: node scripts/check.mjs
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { DESIGNS, BOXES } from '../js/data.js';
+import { DESIGNS, BOXES, MULTIBUY, DELIVERY } from '../js/data.js';
 
 const files = ['index.html', 'js/data.js', 'js/main.js', 'js/builder.js', 'js/bagui.js', 'js/shop.js', 'js/order.js'];
 const text = files.map((f) => [f, readFileSync(f, 'utf8')]);
@@ -22,7 +22,13 @@ for (const d of DESIGNS) {
   if (!Number.isInteger(d.price) || d.price <= 0) problems.push(`js/data.js: ${d.id} has no valid price`);
 }
 for (const b of BOXES) {
-  if (!(b.off > 0 && b.off < 1) || ![2, 3, 4].includes(b.size)) problems.push(`js/data.js: box ${b.key} is malformed`);
+  if (!(b.fee >= 0) || ![2, 3, 4].includes(b.size)) problems.push(`js/data.js: box ${b.key} is malformed`);
+}
+for (const t of MULTIBUY) {
+  if (!(t.off > 0 && t.off < 1) || !(t.min >= 2)) problems.push(`js/data.js: multi-buy tier ${t.min} is malformed`);
+}
+if (!(DELIVERY.fee >= 0 && DELIVERY.freeFrom > 0 && DELIVERY.city)) {
+  problems.push('js/data.js: DELIVERY is malformed');
 }
 try {
   execSync('node --test tests/*.test.mjs', { stdio: 'pipe' });

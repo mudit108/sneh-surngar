@@ -1,5 +1,5 @@
 // Single source of truth for brand data. Replace PHONE with the real WhatsApp number.
-export const BRAND = 'Sneh Surngar';
+export const BRAND = 'Sneh Shringar';
 export const PHONE = '919999999999';
 export const PHONE_SHOW = '+91 99999 99999';
 
@@ -42,11 +42,11 @@ export const DESIGNS = [
   { id: 'sona', name: 'Sona Bangle', type: 'bracelet', metal: 'gold', stone: 'emerald', price: 599, line: 'A gold tone bangle set with green stones.' },
 ];
 
-// Gift boxes. off = discount on the pieces inside, fee = packaging price in rupees.
+// Gift boxes. fee = packaging price in rupees. Their pieces count towards multi-buy.
 export const BOXES = [
-  { key: 'jodi', name: 'Jodi', size: 2, off: 0.1, fee: 149, line: 'A slim box with a drawer that slides out on a silk tassel.' },
-  { key: 'trio', name: 'Trio', size: 3, off: 0.15, fee: 149, line: 'A round hatbox with a lift-off lid and a satin bow.' },
-  { key: 'khazana', name: 'Khazana', size: 4, off: 0.2, fee: 0, line: 'Our four-tray treasure box with a mirror in the lid.' },
+  { key: 'jodi', name: 'Jodi', size: 2, fee: 149, line: 'A slim box with a drawer that slides out on a silk tassel.' },
+  { key: 'trio', name: 'Trio', size: 3, fee: 149, line: 'A round hatbox with a lift-off lid and a satin bow.' },
+  { key: 'khazana', name: 'Khazana', size: 4, fee: 0, line: 'Our four-tray treasure box with a mirror in the lid.' },
 ];
 
 export const BOX_COLOURS = {
@@ -61,11 +61,15 @@ export const RIBBONS = {
   blush: { label: 'Blush satin', color: 0xd99a9a, sheen: 0xffe0e0, css: '#d99a9a' },
 };
 
-// Extra discount on every piece in the bag once it holds this many pieces (largest first).
+// Discount on every piece in the bag (gift box pieces included) by piece count, largest first.
 export const MULTIBUY = [
-  { min: 8, off: 0.1 },
-  { min: 5, off: 0.05 },
+  { min: 4, off: 0.4 },
+  { min: 3, off: 0.2 },
+  { min: 2, off: 0.1 },
 ];
+
+// Delivery charge in rupees, waived in Surat and on orders of freeFrom or more after discount.
+export const DELIVERY = { fee: 150, freeFrom: 1000, city: 'Surat' };
 
 export const NOTE_MAX = 60;
 export const NAME_MAX = 24;

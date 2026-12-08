@@ -5,7 +5,7 @@ import { DESIGNS, BOXES, BOX_COLOURS, RIBBONS, NOTE_MAX, NAME_MAX } from './data
 const KEY = 'sneh-bag-v1';
 const MAX_QTY = 20;
 
-export const emptyBag = () => ({ items: [], boxes: [] });
+export const emptyBag = () => ({ items: [], boxes: [], surat: false });
 
 const clampQty = (q) => Math.max(0, Math.min(MAX_QTY, Math.floor(Number(q) || 0)));
 
@@ -26,6 +26,7 @@ export function setQty(bag, id, qty) {
 export const removeItem = (bag, id) => ({ ...bag, items: bag.items.filter((it) => it.id !== id) });
 export const addBox = (bag, box) => ({ ...bag, boxes: [...bag.boxes, { ...box, pieces: [...box.pieces] }] });
 export const removeBox = (bag, uid) => ({ ...bag, boxes: bag.boxes.filter((b) => b.uid !== uid) });
+export const setSurat = (bag, surat) => ({ ...bag, surat: Boolean(surat) });
 
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '');
 
@@ -57,7 +58,7 @@ export function sanitize(raw, cat = { DESIGNS, BOXES }) {
       note: text(b.note, NOTE_MAX),
     }];
   });
-  return { items, boxes };
+  return { items, boxes, surat: data.surat === true };
 }
 
 // A tiny store for the page: holds the bag, saves it, tells listeners when it changes.

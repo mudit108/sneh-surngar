@@ -1,7 +1,7 @@
 import { TYPES, DESIGNS, BOXES, STAGES, waLink } from './data.js';
 import { initStory } from './scene.js';
 import { renderThumbs } from './thumbs.js';
-import { formatINR } from './pricing.js';
+import { formatINR, tierFor } from './pricing.js';
 import { createStore, addItem } from './cart.js';
 import { initShop, finishOf } from './shop.js';
 import { initBag } from './bagui.js';
@@ -76,7 +76,7 @@ if (gl) {
 // Shop, bag and gift box builder
 const grid = $('#designs');
 const pct = (off) => `${Math.round(off * 100)}%`;
-$('#offers').innerHTML = BOXES.map((b) => `<li><b>${b.name}</b><span>${b.size} pieces</span><em>${pct(b.off)} off${b.fee ? '' : ', box free'}</em></li>`).join('');
+$('#offers').innerHTML = BOXES.map((b) => `<li><b>${b.name}</b><span>${b.size} pieces</span><em>${pct(tierFor(b.size))} off${b.fee ? '' : ', box free'}</em></li>`).join('');
 
 let builder = null;
 let builderLoad = null;
@@ -221,7 +221,7 @@ document.addEventListener('pointermove', (e) => {
 
 // General enquiry links
 document.querySelectorAll('[data-wa]').forEach((a) => {
-  a.href = waLink('Hi Sneh Surngar, I would like to know more about your jewellery.');
+  a.href = waLink('Hi Sneh Shringar, I would like to know more about your jewellery.');
   a.target = '_blank';
   a.rel = 'noopener';
 });

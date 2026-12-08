@@ -1,13 +1,13 @@
 // The gift box builder: 1 choose a box, 2 fill its trays, 3 colour, ribbon and note,
 // 4 preview and add to bag. State is replaced, never changed in place.
 import { DESIGNS, TYPES, BOXES, BOX_COLOURS, RIBBONS, NOTE_MAX, NAME_MAX } from './data.js';
-import { boxQuote, formatINR } from './pricing.js';
+import { boxQuote, formatINR, tierFor } from './pricing.js';
 import { addBox } from './cart.js';
 import { $, $$, esc, reduced, toast } from './dom.js';
 import { typeOne } from './shop.js';
 
 const STEPS = ['Box', 'Pieces', 'Personalise', 'Review'];
-const DEFAULT_TOP = 'Sneh Surngar';
+const DEFAULT_TOP = 'Sneh Shringar';
 const DEFAULT_NOTE = 'Made with sneh, worn with joy.';
 const pct = (off) => `${Math.round(off * 100)}%`;
 const resize = (pieces, n) => Array.from({ length: n }, (_, i) => pieces[i] ?? null);
@@ -67,7 +67,7 @@ export function initBuilder({ gl, mobile, store, shotFor, onAdded }) {
       <div class="b-boxes" role="radiogroup" aria-label="Gift box">
       ${BOXES.map((b) => `<button type="button" role="radio" aria-checked="${s.box === b.key}" class="b-box${s.box === b.key ? ' on' : ''}" data-box="${b.key}">
         ${boxShots[b.key] ? `<img src="${boxShots[b.key]}" alt="">` : `<span class="b-box-ico" data-size="${b.size}"></span>`}
-        <b>${b.name}</b><span>${b.size} pieces</span><em>${pct(b.off)} off${b.fee ? '' : ', box free'}</em>
+        <b>${b.name}</b><span>${b.size} pieces</span><em>${pct(tierFor(b.size))} off${b.fee ? '' : ', box free'}</em>
       </button>`).join('')}
       </div>
       <p class="b-line">${BOXES.find((b) => b.key === s.box).line}</p>`;
@@ -123,7 +123,7 @@ export function initBuilder({ gl, mobile, store, shotFor, onAdded }) {
   function quote(s) {
     const q = boxQuote(s.box, s.pieces);
     return `<div class="q-row"><span>${q.filled} of ${q.size} trays filled</span><span>Pieces ${formatINR(q.piecesFull)}</span></div>
-      <div class="q-row save"><span>Box saving ${pct(q.box.off)}</span><span>-${formatINR(q.boxSave)}</span></div>
+      <div class="q-row save"><span>Multi-buy ${pct(q.off)} off</span><span>-${formatINR(q.save)}</span></div>
       <div class="q-row"><span>Packaging</span><span>${q.fee ? formatINR(q.fee) : 'Free'}</span></div>
       <div class="q-row total"><span>Box total</span><b>${formatINR(q.total)}</b></div>`;
   }
@@ -134,7 +134,7 @@ export function initBuilder({ gl, mobile, store, shotFor, onAdded }) {
     if (s.step === 2 && !q.complete) return scene ? 'Tap a tray in the box, then pick a piece.' : 'Choose a tray, then pick a piece.';
     if (s.step === 2 && q.size < 4) {
       const up = BOXES.find((b) => b.size === q.size + 1);
-      return `Room for one more? A ${up.name} holds ${up.size} and saves ${pct(up.off)}.`;
+      return `Room for one more? A ${up.name} holds ${up.size} and saves ${pct(tierFor(up.size))}${up.fee ? '' : ', box free'}.`;
     }
     if (s.step === 3) return 'Your note appears in gold inside the lid.';
     if (s.step === 4) return 'Tied with ribbon and ready to give.';

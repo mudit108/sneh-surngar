@@ -46,7 +46,7 @@ function makeJodi(paper, ribbon) {
   for (const s of slots) tray.add(rbox(1.42, 0.26, 1.3, m.velvet, s.pos.x, -0.13, s.pos.z, 0.07));
   tray.add(rbox(0.05, 0.28, 1.3, m.gold, 0, -0.1, 0.28, 0.015));
   tray.add(rbox(iw - 0.1, 0.22, 0.5, m.satin, 0, -0.11, -0.7, 0.03));
-  const words = lettering(1024, 170, 'Sneh Surngar', 'Made with sneh, worn with joy.', 'strip');
+  const words = lettering(1024, 170, 'Sneh Shringar', 'Made with sneh, worn with joy.', 'strip');
   const strip = new THREE.Mesh(new THREE.PlaneGeometry(iw - 0.2, 0.44), new THREE.MeshBasicMaterial({ map: words.tex, transparent: true, depthWrite: false }));
   strip.rotation.x = -Math.PI / 2;
   strip.position.set(0, 0.003, -0.7);

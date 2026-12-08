@@ -1,10 +1,10 @@
-// The bag drawer: lists pieces and gift boxes, shows the savings, sends the order on WhatsApp.
-import { BOX_COLOURS, RIBBONS, MULTIBUY } from './data.js';
+// The bag drawer: lists pieces and gift boxes, shows the savings and delivery, sends the order on WhatsApp.
+import { BOX_COLOURS, RIBBONS, MULTIBUY, DELIVERY } from './data.js';
 import { priceBag, formatINR } from './pricing.js';
-import { setQty, removeItem, removeBox, emptyBag } from './cart.js';
+import { setQty, removeItem, removeBox, emptyBag, setSurat } from './cart.js';
 import { orderMessage } from './order.js';
 import { waLink } from './data.js';
-import { $, esc, trapTab } from './dom.js';
+import { $, $$, esc, trapTab } from './dom.js';
 import { finishOf, typeOne } from './shop.js';
 
 const pct = (off) => `${Math.round(off * 100)}%`;
@@ -35,17 +35,25 @@ function boxRow(l) {
       <p>${l.pieces.map((d) => d.name).join(', ')}</p>
       <p>${c.label} box, ${r.label} ribbon${l.to ? `, for ${esc(l.to)}` : ''}</p>
       ${l.note ? `<p class="bag-note">"${esc(l.note)}"</p>` : ''}
-      <p class="save">You save ${formatINR(l.boxSave)} (${pct(l.box.off)})${l.fee ? `, box ${formatINR(l.fee)}` : ', box free'}</p>
+      <p class="save">${l.fee ? `Packaging ${formatINR(l.fee)}` : 'Box free'}, its ${l.size} pieces count towards multi-buy</p>
     </div>
     <div class="bag-end"><b>${formatINR(l.total)}</b><button type="button" class="link" data-rmbox="${esc(l.uid)}">Remove</button></div>
   </li>`;
 }
 
 function hintText(p) {
-  if (!p.hint) return `You have the best multi-buy saving: ${pct(p.multiOff)} off.`;
-  const n = p.hint.need;
-  return `Add ${n} more piece${n === 1 ? '' : 's'} to save ${pct(p.hint.off)} on everything.`;
+  const multi = p.hint
+    ? `Add ${p.hint.need} more piece${p.hint.need === 1 ? '' : 's'} to save ${pct(p.hint.off)} on everything.`
+    : `You have the best multi-buy saving: ${pct(p.multiOff)} off.`;
+  const ship = p.delivery ? ` Add ${formatINR(p.deliveryNeed)} more for free delivery.` : '';
+  return multi + ship;
 }
+
+const deliveryLabel = (p) => {
+  if (p.deliveryFree === 'surat') return 'Free in Surat';
+  if (p.deliveryFree === 'over') return 'Free';
+  return formatINR(p.delivery);
+};
 
 export function initBag({ store, shotFor, onBuild }) {
   const root = $('#bag');
@@ -64,7 +72,7 @@ export function initBag({ store, shotFor, onBuild }) {
     $('#bag-title-count').textContent = p.pieceCount ? `${p.pieceCount} piece${p.pieceCount === 1 ? '' : 's'}` : 'Empty';
     if (!p.lines.length) {
       list.innerHTML = `<li class="bag-empty"><p>Your bag is empty.</p>
-        <p>Pick a piece from the shop, or build a gift box and save up to 20%.</p>
+        <p>Pick a piece from the shop, or build a gift box. Buy 4 pieces and save 40%.</p>
         <button type="button" class="pill" data-build>Build a gift box</button></li>`;
       sum.hidden = true;
       return;
@@ -72,12 +80,13 @@ export function initBag({ store, shotFor, onBuild }) {
     list.innerHTML = p.lines.map((l) => (l.kind === 'item' ? itemRow(l, shotFor(l.id)) : boxRow(l))).join('');
     sum.hidden = false;
     $('#bag-hint').textContent = hintText(p);
-    const tiers = [...MULTIBUY].sort((a, b) => a.min - b.min).map((t) => `${t.min}+ pieces ${pct(t.off)} off`).join(', ');
-    $('#bag-tiers').textContent = `Multi-buy: ${tiers}.`;
+    const tiers = [...MULTIBUY].sort((a, b) => a.min - b.min).map((t, i, all) => `${t.min}${i === all.length - 1 ? '+' : ''} pieces ${pct(t.off)}`).join(', ');
+    $('#bag-tiers').textContent = `Multi-buy: ${tiers} off. Delivery ${formatINR(DELIVERY.fee)} under ${formatINR(DELIVERY.freeFrom)}, free in ${DELIVERY.city}.`;
+    $$('[data-surat]', root).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.surat === String(p.surat))));
     $('#bag-lines').innerHTML = [
       ['Subtotal', formatINR(p.subtotal)],
-      p.boxSaves ? ['Gift box savings', `-${formatINR(p.boxSaves)}`] : null,
       p.multiSave ? [`Multi-buy ${pct(p.multiOff)} off`, `-${formatINR(p.multiSave)}`] : null,
+      ['Delivery', deliveryLabel(p)],
     ].filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     $('#bag-total').textContent = formatINR(p.total);
     $('#bag-saved').textContent = p.savings ? `You save ${formatINR(p.savings)}` : '';
@@ -110,8 +119,9 @@ export function initBag({ store, shotFor, onBuild }) {
     if (inc) store.update((b) => setQty(b, inc, b.items.find((i) => i.id === inc).qty + 1));
     if (rm) store.update((b) => removeItem(b, rm));
     if (rmbox) store.update((b) => removeBox(b, rmbox));
+    if (t.dataset.surat) store.update((b) => setSurat(b, t.dataset.surat === 'true'));
     if ('build' in t.dataset) { close(); onBuild(); }
-    if (t.id === 'bag-clear') store.update(() => emptyBag());
+    if (t.id === 'bag-clear') store.update((b) => ({ ...emptyBag(), surat: b.surat }));
   });
   document.addEventListener('keydown', (e) => {
     if (root.hidden) return;

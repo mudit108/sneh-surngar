@@ -1,5 +1,5 @@
 // Writes the WhatsApp order message from a priced bag (see pricing.js).
-import { BRAND, TYPES, BOX_COLOURS, RIBBONS } from './data.js';
+import { BRAND, TYPES, BOX_COLOURS, RIBBONS, DELIVERY } from './data.js';
 import { formatINR } from './pricing.js';
 
 const typeName = (key) => {
@@ -12,7 +12,7 @@ function boxLines(line, n) {
   const out = [`${n}. ${line.box.name} gift box (${line.size} pieces) = ${formatINR(line.total)}`];
   line.pieces.forEach((d) => out.push(`   - ${d.name} (${typeName(d.type)}) ${formatINR(d.price)}`));
   out.push(`   ${BOX_COLOURS[line.colour]?.label ?? line.colour} box, ${RIBBONS[line.ribbon]?.label ?? line.ribbon} ribbon`);
-  out.push(`   Box saving ${pct(line.box.off)}: -${formatINR(line.boxSave)}, packaging ${line.fee ? formatINR(line.fee) : 'free'}`);
+  out.push(`   Pieces ${formatINR(line.piecesFull)}, packaging ${line.fee ? formatINR(line.fee) : 'free'}`);
   if (line.to) out.push(`   For: ${line.to}`);
   if (line.note) out.push(`   Message: "${line.note}"`);
   return out;
@@ -28,8 +28,9 @@ export function orderMessage(priced) {
     }
   });
   out.push('', `Pieces: ${priced.pieceCount}`, `Subtotal: ${formatINR(priced.subtotal)}`);
-  if (priced.boxSaves) out.push(`Gift box savings: -${formatINR(priced.boxSaves)}`);
   if (priced.multiSave) out.push(`Multi-buy ${pct(priced.multiOff)} off: -${formatINR(priced.multiSave)}`);
-  out.push(`Total: ${formatINR(priced.total)}`, '', 'Please confirm availability and delivery. Thank you!');
+  out.push(`Deliver to: ${priced.surat ? DELIVERY.city : `Outside ${DELIVERY.city}`}`);
+  out.push(`Delivery: ${priced.delivery ? formatINR(priced.delivery) : 'Free'}`);
+  out.push(`Total: ${formatINR(priced.total)}`, '', 'Please confirm availability and my address. Thank you!');
   return out.join('\n');
 }
