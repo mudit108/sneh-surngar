@@ -97,7 +97,7 @@ export function initGiftScene({ canvas, mobile, reduced }) {
     tint(mats, METALS[d.metal].color, STONES[d.stone].color);
     const size = slot.size * FIT[d.type];
     const obj = new THREE.Group();
-    const piece = fit(MAKE[d.type](mats, { seg: mobile ? 6 : 10 }), size);
+    const piece = fit(MAKE[d.type](mats, { seg: mobile ? 6 : 10, style: d.style }), size);
     if (d.type === 'ring') {
       piece.rotation.y = 0.5; // stands in the cushion slit
       obj.userData.baseY = size * 0.42;

@@ -14,6 +14,7 @@ export const STONES = {
   ruby: { label: 'Ruby red', color: 0xd01a3c, css: '#d01a3c' },
   emerald: { label: 'Emerald green', color: 0x0f9d63, css: '#0f9d63' },
   sapphire: { label: 'Sapphire blue', color: 0x2a4fd6, css: '#2a4fd6' },
+  smoky: { label: 'Smoky brown stone', color: 0x4a2216, css: '#5a2e1e' },
 };
 
 export const TYPES = [
@@ -31,6 +32,7 @@ export const DESIGNS = [
   { id: 'moti', name: 'Moti Mala', type: 'necklace', metal: 'gold', stone: 'clear', price: 899, line: 'Pearl beads with a sparkling drop.' },
   { id: 'noor', name: 'Noor Pendant', type: 'necklace', metal: 'silver', stone: 'sapphire', price: 749, line: 'A blue drop on a fine silver tone chain.' },
   { id: 'panna', name: 'Panna Mala', type: 'necklace', metal: 'gold', stone: 'emerald', price: 849, line: 'Pearls with a green drop for festive days.' },
+  { id: 'kahwa', name: 'Kahwa Pendant', type: 'necklace', style: 'beads', metal: 'gold', stone: 'smoky', price: 649, line: 'Gold tone beads and an oval smoky brown stone on a fine chain.' },
   { id: 'jhilmil', name: 'Jhilmil Drops', type: 'earrings', metal: 'gold', stone: 'emerald', price: 549, line: 'Green drops that move with you.' },
   { id: 'chandni', name: 'Chandni Studs', type: 'earrings', metal: 'silver', stone: 'clear', price: 349, line: 'Moonlight studs for every day.' },
   { id: 'laali', name: 'Laali Drops', type: 'earrings', metal: 'rose', stone: 'ruby', price: 499, line: 'Small red drops in rose gold tone.' },

@@ -31,7 +31,7 @@ export function renderThumbs(designs, size = 560) {
     const mats = makeMats();
     tint(mats, METALS[d.metal].color, STONES[d.stone].color);
     const [make, fitSize, pose] = BUILD[d.type];
-    const piece = fit(make(mats, { seg: 10 }), fitSize);
+    const piece = fit(make(mats, { seg: 10, style: d.style }), fitSize);
     piece.rotation.set(pose.x, pose.y, 0);
     scene.add(piece);
     renderer.render(scene, camera);
