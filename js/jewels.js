@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeBeadPendant } from './kahwa.js';
+import { makeHeartCharms } from './teendil.js';
 
 export function makeEnv(renderer) {
   const pm = new THREE.PMREMGenerator(renderer);
@@ -82,6 +83,7 @@ export function makeRing(mats, { seg = 10 } = {}) {
 
 export function makeNecklace(mats, { seg = 10, style } = {}) {
   if (style === 'beads') return makeBeadPendant(mats);
+  if (style === 'hearts') return makeHeartCharms(mats, { seg });
   const g = new THREE.Group();
   const pts = [];
   for (let i = 0; i <= 40; i++) {

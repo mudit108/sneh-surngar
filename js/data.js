@@ -33,6 +33,7 @@ export const DESIGNS = [
   { id: 'noor', name: 'Noor Pendant', type: 'necklace', metal: 'silver', stone: 'sapphire', price: 749, line: 'A blue drop on a fine silver tone chain.' },
   { id: 'panna', name: 'Panna Mala', type: 'necklace', metal: 'gold', stone: 'emerald', price: 849, line: 'Pearls with a green drop for festive days.' },
   { id: 'kahwa', name: 'Kahwa Pendant', type: 'necklace', style: 'beads', metal: 'gold', stone: 'smoky', price: 649, line: 'Gold tone beads and an oval smoky brown stone on a fine chain.' },
+  { id: 'teendil', name: 'Teen Dil Charms', type: 'necklace', style: 'hearts', metal: 'gold', stone: 'emerald', price: 699, line: 'Three green heart charms on gold tone rings and a fine chain.' },
   { id: 'jhilmil', name: 'Jhilmil Drops', type: 'earrings', metal: 'gold', stone: 'emerald', price: 549, line: 'Green drops that move with you.' },
   { id: 'chandni', name: 'Chandni Studs', type: 'earrings', metal: 'silver', stone: 'clear', price: 349, line: 'Moonlight studs for every day.' },
   { id: 'laali', name: 'Laali Drops', type: 'earrings', metal: 'rose', stone: 'ruby', price: 499, line: 'Small red drops in rose gold tone.' },
