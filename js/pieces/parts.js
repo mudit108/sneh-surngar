@@ -11,18 +11,19 @@ const ONE = new THREE.Vector3(1, 1, 1);
 
 // Polished finishes keyed by the metal colour tint() sets on mats.metal.
 const POLISH = {
-  0xe2c592: { color: 0xffd98c, emissive: 0x3a2808 }, // gold tone
-  0xe4e8ee: { color: 0xf7f9fc, emissive: 0x4a4e56 }, // silver tone
-  0xe3a38f: { color: 0xf7bca6, emissive: 0x3a1a10 }, // rose gold tone
+  0xe2c592: { color: 0xf9cf7e, emissive: 0x1c1306 }, // gold tone
+  0xe4e8ee: { color: 0xf3f4f6, emissive: 0x2a2c30 }, // silver tone
+  0xe3a38f: { color: 0xf6b9a0, emissive: 0x24120c }, // rose gold tone
 };
 
-// Near-mirror metal with a clear lacquer glint; the emissive keeps shadows from going brown.
+// Near-mirror metal with a clear lacquer glint. The studio light does the work;
+// the faint emissive only stops the darkest reflections going muddy.
 export function polished(mats) {
   if (!mats.pPolish) {
-    const p = POLISH[mats.metal.color.getHex()] ?? { color: mats.metal.color.getHex(), emissive: 0x222222 };
+    const p = POLISH[mats.metal.color.getHex()] ?? { color: mats.metal.color.getHex(), emissive: 0x111111 };
     mats.pPolish = new THREE.MeshPhysicalMaterial({
-      color: p.color, metalness: 1, roughness: 0.16, envMapIntensity: 2.1,
-      clearcoat: 0.6, clearcoatRoughness: 0.05, emissive: p.emissive,
+      color: p.color, metalness: 1, roughness: 0.11, envMapIntensity: 1.5,
+      clearcoat: 0.5, clearcoatRoughness: 0.04, emissive: p.emissive,
     });
   }
   return mats.pPolish;
@@ -32,31 +33,32 @@ export function polished(mats) {
 export function satin(mats) {
   if (!mats.pSatin) {
     mats.pSatin = polished(mats).clone();
-    mats.pSatin.roughness = 0.3;
+    mats.pSatin.roughness = 0.24;
     mats.pSatin.clearcoat = 0;
   }
   return mats.pSatin;
 }
 
 // Faceted stone. Clear stones use the mirror gem (American diamond sparkle);
-// coloured ones are glassy with a faint inner glow.
+// coloured ones are deep and glassy, with bright facet flashes and a faint inner glow.
 export function stone(mats, hex) {
   const c = hex ?? mats.gem.color.getHex();
   if (c === 0xffffff) return clearStone(mats);
   const key = `pStone${c}`;
   mats[key] ??= new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(c).multiplyScalar(0.55), metalness: 0, roughness: 0, ior: 1.6,
-    specularIntensity: 1, envMapIntensity: 1.8, flatShading: true,
-    emissive: new THREE.Color(c).multiplyScalar(0.28),
+    color: new THREE.Color(c).multiplyScalar(0.8), metalness: 0.3, roughness: 0, ior: 2,
+    specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.2, flatShading: true,
+    emissive: new THREE.Color(c).multiplyScalar(0.2), iridescence: 0.25, iridescenceIOR: 1.6,
   });
   return mats[key];
 }
 
-// American diamond: mirror facets that pick up the room, whatever the piece's main stone.
+// American diamond: mirror facets that catch the softboxes as white flashes
+// against dark facets, with a little rainbow fire.
 export function clearStone(mats) {
   mats.pClear ??= new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0.35, roughness: 0.02, flatShading: true, envMapIntensity: 3,
-    emissive: 0x7c828c, iridescence: 0.7, iridescenceIOR: 1.8, clearcoat: 1, clearcoatRoughness: 0,
+    color: 0xffffff, metalness: 1, roughness: 0, flatShading: true, envMapIntensity: 2.4,
+    emissive: 0x50545c, iridescence: 0.55, iridescenceIOR: 1.9, clearcoat: 1, clearcoatRoughness: 0,
   });
   return mats.pClear;
 }

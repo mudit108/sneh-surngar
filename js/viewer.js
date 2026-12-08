@@ -2,7 +2,8 @@
 // every piece. Drag to turn it; it sways gently unless the visitor prefers
 // reduced motion, and only draws while it is on screen.
 import * as THREE from 'three';
-import { makeEnv, makeMats, tint, makePiece } from './jewels.js';
+import { makeMats, tint, makePiece } from './jewels.js';
+import { makeStudioEnv, addStudioLights, studioRenderer } from './studio.js';
 import { METALS, STONES } from './data.js';
 
 const SWAY = 0.35; // radians either side
@@ -12,12 +13,10 @@ const DRAG_TURN = 0.01; // radians per pixel
 export function initViewer({ canvas, mobile, reduced }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  studioRenderer(renderer);
   const scene = new THREE.Scene();
-  scene.environment = makeEnv(renderer);
-  const key = new THREE.DirectionalLight(0xfff0d0, 1.2);
-  key.position.set(3, 5, 4);
-  scene.add(key);
+  scene.environment = makeStudioEnv(renderer);
+  addStudioLights(scene);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   camera.position.set(0, 0.4, 7.2);
   camera.lookAt(0, 0, 0);
