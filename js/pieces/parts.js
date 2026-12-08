@@ -46,9 +46,9 @@ export function stone(mats, hex) {
   if (c === 0xffffff) return clearStone(mats);
   const key = `pStone${c}`;
   mats[key] ??= new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(c).multiplyScalar(0.8), metalness: 0.3, roughness: 0, ior: 2,
+    color: new THREE.Color(c).multiplyScalar(0.62), metalness: 0.3, roughness: 0, ior: 2,
     specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.2, flatShading: true,
-    emissive: new THREE.Color(c).multiplyScalar(0.2), iridescence: 0.25, iridescenceIOR: 1.6,
+    emissive: new THREE.Color(c).multiplyScalar(0.12), iridescence: 0.25, iridescenceIOR: 1.6,
   });
   return mats[key];
 }
@@ -57,8 +57,8 @@ export function stone(mats, hex) {
 // against dark facets, with a little rainbow fire.
 export function clearStone(mats) {
   mats.pClear ??= new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 1, roughness: 0, flatShading: true, envMapIntensity: 2.4,
-    emissive: 0x50545c, iridescence: 0.55, iridescenceIOR: 1.9, clearcoat: 1, clearcoatRoughness: 0,
+    color: 0xffffff, metalness: 1, roughness: 0, flatShading: true, envMapIntensity: 2.9,
+    emissive: 0x383b42, iridescence: 0.55, iridescenceIOR: 1.9, clearcoat: 1, clearcoatRoughness: 0,
   });
   return mats.pClear;
 }

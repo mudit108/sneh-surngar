@@ -239,26 +239,30 @@ export function makeChaukor(mats) {
   return g;
 }
 
-// Bel Bracelet: clear marquise leaves in gold outlines, linked round the wrist.
+// Bel Bracelet: marquise stones in clear, aqua and lilac, each in a gold leaf outline, linked round the wrist.
+const BEL_TINTS = [CLEAR, 0xb9d3ee, 0xd8c3ec];
 export function makeLeafChain(mats) {
   const g = new THREE.Group();
   const R = 1.12, n = 22;
   g.add(snakeChain(circle(R), satin(mats), 0.012));
-  const outline = frame(leafShape(0.1, 0.24), leafShape(0.075, 0.2), 0.022);
+  const outline = frame(leafShape(0.13, 0.28), leafShape(0.1, 0.23), 0.024);
   const leaves = new THREE.InstancedMesh(outline, polished(mats), n);
-  const gems = new THREE.InstancedMesh(gemMesh(mats, 1).geometry, stone(mats, CLEAR), n);
+  const gems = BEL_TINTS.map((hex) => new THREE.InstancedMesh(gemMesh(mats, 1).geometry, stone(mats, hex), Math.ceil(n / BEL_TINTS.length)));
+  const counts = BEL_TINTS.map(() => 0);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
-  const gemScale = new THREE.Vector3(0.035, 0.085, 0.035);
+  const gemScale = new THREE.Vector3(0.03, 0.078, 0.03);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
     const tilt = (i % 2 ? 1 : -1) * 0.45;
     q.setFromAxisAngle(Z, a + tilt);
     const p = new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, 0.01);
     leaves.setMatrixAt(i, m.compose(p, q, ONE));
-    gems.setMatrixAt(i, m.compose(p.clone().setZ(0.02), q, gemScale));
+    const k = i % BEL_TINTS.length;
+    gems[k].setMatrixAt(counts[k]++, m.compose(p.clone().setZ(0.022), q, gemScale));
   }
-  g.add(leaves, gems);
+  gems.forEach((mesh, k) => { mesh.count = counts[k]; });
+  g.add(leaves, ...gems);
   g.add(at(glint(mats, 0.2), -0.6, 0.95, 0.15));
   return g;
 }

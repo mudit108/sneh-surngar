@@ -26,12 +26,12 @@ function seeded(seed) {
 }
 
 // Folds running in random directions: sharp creases, rounded crests, like crushed foil.
-const FOLDS = 11;
+const FOLDS = 9;
 function crumple(seed) {
   const rnd = seeded(seed);
   return Array.from({ length: FOLDS }, (_, k) => {
     const a = rnd() * Math.PI;
-    return { cx: Math.cos(a), cy: Math.sin(a), f: 6 + rnd() * 14, p: rnd() * 6.3, amp: 0.05 / (1 + k * 0.3) };
+    return { cx: Math.cos(a), cy: Math.sin(a), f: 3.5 + rnd() * 9, p: rnd() * 6.3, amp: 0.085 / (1 + k * 0.45) };
   });
 }
 

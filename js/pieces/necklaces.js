@@ -128,8 +128,8 @@ export function makeTitli(mats) {
   g.add(stations(curve, polished(mats), 0.22, 0.022));
   const p = new THREE.Group();
   p.add(paveBarrel(mats));
-  const f = flower(mats, 0.2);
-  const b = butterfly(mats, 0.17);
+  const f = flower(mats, 0.16);
+  const b = butterfly(mats, 0.14);
   p.add(at(f, -0.06, -0.27, 0.02), at(b, 0.1, -0.2, 0.04));
   for (const [x, y] of [[-0.05, -0.12], [0.08, -0.1]]) p.add(at(ring(polished(mats), 0.022, 0.006), x, y));
   p.add(at(glint(mats, 0.14), -0.08, -0.25, 0.1));
