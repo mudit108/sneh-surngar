@@ -1,7 +1,9 @@
 // Copy and config checks. Run: node scripts/check.mjs
 import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { DESIGNS, BOXES } from '../js/data.js';
 
-const files = ['index.html', 'js/data.js', 'js/main.js'];
+const files = ['index.html', 'js/data.js', 'js/main.js', 'js/builder.js', 'js/bagui.js', 'js/shop.js', 'js/order.js'];
 const text = files.map((f) => [f, readFileSync(f, 'utf8')]);
 const problems = [];
 
@@ -15,6 +17,18 @@ for (const [f, t] of text) {
 }
 const data = readFileSync('js/data.js', 'utf8');
 if (!/export const PHONE = '\d{10,13}'/.test(data)) problems.push('js/data.js: PHONE missing or malformed');
+
+for (const d of DESIGNS) {
+  if (!Number.isInteger(d.price) || d.price <= 0) problems.push(`js/data.js: ${d.id} has no valid price`);
+}
+for (const b of BOXES) {
+  if (!(b.off > 0 && b.off < 1) || ![2, 3, 4].includes(b.size)) problems.push(`js/data.js: box ${b.key} is malformed`);
+}
+try {
+  execSync('node --test tests/*.test.mjs', { stdio: 'pipe' });
+} catch (e) {
+  problems.push(`tests failed:\n${e.stdout}`);
+}
 
 if (problems.length) {
   console.error(problems.join('\n'));
