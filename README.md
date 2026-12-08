@@ -1,6 +1,6 @@
 # Sneh Shringar
 
-Scroll-driven 3D story site and shop for an artificial jewellery brand (rings, necklaces, earrings, bracelets), with a 3D gift box builder and a bag that checks out on WhatsApp.
+Scroll-driven 3D story site and shop for an artificial jewellery brand: 20 real pieces, each with studio photos and a 3D model, with a 3D gift box builder and a bag that checks out on WhatsApp.
 Spec: `docs/superpowers/specs/2026-12-07-sneh-surngar-design.md`. Plan: `docs/superpowers/plans/2026-12-07-sneh-surngar.md`.
 
 ## Run
@@ -12,9 +12,11 @@ Open http://localhost:4174 (ES modules need a server; `file://` will not work). 
 ## Files
 - `index.html`: markup and chapter copy. `css/site.css`: styles.
 - `js/data.js`: brand, WhatsApp number (placeholder), metals, stones, designs.
-- `js/jewels.js`: procedural ring, necklace, earrings, bracelet.
+- `js/jewels.js`: materials, the generic ring/necklace/earrings/bracelet, `makePiece` and the `STYLES` registry that maps each design's `style` to its 3D builder.
+- `js/pieces/`: a 3D model of every real piece. `parts.js` (polished metal, faceted stones, chains, pave, glints), `necklaces.js`, `earrings.js`, `rings.js`, `bracelets.js`; plus `js/kahwa.js` and `js/teendil.js`.
+- Real photos: `img/p/<id>-<n>.webp` (1000 px) and `-sm.webp` (500 px), made by `scripts/photos.sh` from the crop list in `scripts/photos.txt` (sources are the drive folder, not in git; needs ffmpeg and cwebp). A design's `photos` count says how many it has.
 - `js/chest.js`: the ribbon-tied gift box (unties, then the lid opens). `js/scene.js`: the pinned story in 4 stages (sketch, mould and plate, set and shine, box).
-- `js/thumbs.js`: renders each selected piece in 3D as its card image. `js/main.js`: wiring.
+- `js/thumbs.js`: renders each piece in 3D, one at a time while the page is idle. `js/shuffle.js`: shop cards fade between their real photos and the 3D render, one card at a time. `js/detail.js` + `css/detail.css`: a piece's detail view (photos, 3D render, live 3D, details, bag, gift, WhatsApp), linked as `#piece-<id>`. `js/viewer.js`: the live drag-to-turn 3D view. `js/main.js`: wiring.
 - Pieces and prices live in `DESIGNS` in `js/data.js`. Box sizes and discounts in `BOXES`, colours in `BOX_COLOURS` and `RIBBONS`, multi-buy tiers in `MULTIBUY`.
 - `js/pricing.js`: pure price maths (box discount, packaging fee, multi-buy). `js/cart.js`: bag state in localStorage. `js/order.js`: the WhatsApp order text.
 - `js/shop.js`: shop grid and filters. `js/bagui.js`: the bag drawer. `css/shop.css`: shop, bag, FAQ.

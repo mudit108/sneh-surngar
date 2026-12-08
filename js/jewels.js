@@ -4,6 +4,23 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeBeadPendant } from './kahwa.js';
 import { makeHeartCharms } from './teendil.js';
+import { makeTrikon, makeTitli, makeLariat, makeVine, makeSnake } from './pieces/necklaces.js';
+import { makeHammered, makeSet4, makeSquareDrop, makeEnamelStuds } from './pieces/earrings.js';
+import { makeSolitaireRings } from './pieces/rings.js';
+import {
+  makeTennis, makeTitliBangle, makeMeena, makeKada, makeChaukor, makeLeafChain, makeThreeChains,
+} from './pieces/bracelets.js';
+
+// The real pieces' 3D builders, by the `style` named in data.js.
+export const STYLES = {
+  beads: makeBeadPendant, hearts: makeHeartCharms,
+  trikon: makeTrikon, titli: makeTitli, lariat: makeLariat, vine: makeVine, snake: makeSnake,
+  hammered: makeHammered, set4: makeSet4, squaredrop: makeSquareDrop, enamelstud: makeEnamelStuds,
+  solitaire: makeSolitaireRings,
+  tennis: makeTennis, titlibangle: makeTitliBangle, meena: makeMeena, kada: makeKada,
+  chaukor: makeChaukor, leafchain: makeLeafChain, threechain: makeThreeChains,
+};
+const styled = (style, mats, opts) => STYLES[style]?.(mats, opts) ?? null;
 
 export function makeEnv(renderer) {
   const pm = new THREE.PMREMGenerator(renderer);
@@ -46,7 +63,9 @@ function gem(mats, seg, sx, sy, sz, y = 0) {
   return m;
 }
 
-export function makeRing(mats, { seg = 10 } = {}) {
+export function makeRing(mats, { seg = 10, style } = {}) {
+  const real = styled(style, mats, { seg });
+  if (real) return real;
   const g = new THREE.Group();
   const band = new THREE.Mesh(new THREE.TorusGeometry(1, 0.12, 24, 80), mats.metal);
   g.add(band);
@@ -82,8 +101,8 @@ export function makeRing(mats, { seg = 10 } = {}) {
 }
 
 export function makeNecklace(mats, { seg = 10, style } = {}) {
-  if (style === 'beads') return makeBeadPendant(mats);
-  if (style === 'hearts') return makeHeartCharms(mats, { seg });
+  const real = styled(style, mats, { seg });
+  if (real) return real;
   const g = new THREE.Group();
   const pts = [];
   for (let i = 0; i <= 40; i++) {
@@ -119,7 +138,9 @@ function oneEarring(mats, seg) {
   return g;
 }
 
-export function makeEarrings(mats, { seg = 10 } = {}) {
+export function makeEarrings(mats, { seg = 10, style } = {}) {
+  const real = styled(style, mats, { seg });
+  if (real) return real;
   const g = new THREE.Group();
   for (const x of [-0.75, 0.75]) {
     const e = oneEarring(mats, seg);
@@ -129,7 +150,9 @@ export function makeEarrings(mats, { seg = 10 } = {}) {
   return g;
 }
 
-export function makeBracelet(mats, { seg = 10 } = {}) {
+export function makeBracelet(mats, { seg = 10, style } = {}) {
+  const real = styled(style, mats, { seg });
+  if (real) return real;
   const g = new THREE.Group();
   const R = 1.25;
   const n = 26;
@@ -197,3 +220,17 @@ export const starTexture = () =>
     x.fillRect(31, 2, 2, 60);
     x.fillRect(2, 31, 60, 2);
   });
+
+// How each type is built, sized and turned for a product shot.
+const TYPE_BUILD = {
+  ring: [makeRing, 2.6, { y: 0.55, x: 0 }],
+  necklace: [makeNecklace, 3.2, { y: 0.35, x: 0 }],
+  earrings: [makeEarrings, 2.4, { y: 0.45, x: 0 }],
+  bracelet: [makeBracelet, 2.6, { y: 0.35, x: 0.85 }],
+};
+
+// One design, built, centred and sized, with its resting pose: { piece, pose }.
+export function makePiece(d, mats, { seg = 10 } = {}) {
+  const [make, size, pose] = TYPE_BUILD[d.type];
+  return { piece: fit(make(mats, { seg, style: d.style }), size), pose };
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sneh Shringar | Artificial jewellery made with affection</title>
-<meta name="description" content="Sneh Shringar: artificial jewellery rings, necklaces, earrings and bracelets in gold, rose gold and silver tone. Buy 2 pieces and save 10%, 3 and save 20%, 4 or more and save 40%. Free delivery in Surat.">
+<meta name="description" content="Sneh Shringar: artificial jewellery pendants, earrings, rings, bangles and bracelets in gold and silver tone, with real photos of every piece. Buy 2 pieces and save 10%, 3 and save 20%, 4 or more and save 40%. Free delivery in Surat.">
 <meta property="og:title" content="Sneh Shringar | Jewellery gift boxes">
 <meta property="og:description" content="Buy 2 pieces and save 10%, 3 and save 20%, 4 or more and save 40%. Gift boxes count too.">
 <meta property="og:type" content="website">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/shop.css">
 <link rel="stylesheet" href="css/builder.css">
+<link rel="stylesheet" href="css/detail.css">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -114,27 +115,9 @@
   <div class="wrap">
     <p class="eyebrow dark rv">The shop</p>
     <h2 class="rv">Selected pieces.</h2>
-    <p class="lede rv">A small, chosen range. Buy 2 pieces and save 10%, 3 and save 20%, 4 or more and save 40% on everything. Free delivery in Surat.</p>
+    <p class="lede rv">Every piece here is real and photographed in our studio, with a 3D model you can turn. Tap a piece for its photos and details. Buy 2 pieces and save 10%, 3 and save 20%, 4 or more and save 40%. Free delivery in Surat.</p>
     <div class="filters rv" id="filters" role="group" aria-label="Filter by type"></div>
     <div id="designs" class="cards"></div>
-  </div>
-</section>
-
-<section id="compare" class="paper alt sec">
-  <div class="wrap">
-    <p class="eyebrow dark rv">Photo and 3D</p>
-    <h2 class="rv">Teen Dil Charms, <em>side by side</em>.</h2>
-    <p class="lede rv">On the left, a photo of the real necklace. On the right, our 3D model of it. Drag the model to turn it.</p>
-    <div class="compare rv">
-      <figure class="cmp-card">
-        <img src="img/teendil-photo.webp" width="917" height="688" loading="lazy" decoding="async" alt="Photo of the Teen Dil Charms necklace: three green heart charms on gold tone rings and a fine chain">
-        <figcaption>Real photo</figcaption>
-      </figure>
-      <figure class="cmp-card dark">
-        <canvas id="compare-canvas" aria-label="3D model of the Teen Dil Charms necklace. Drag to turn it."></canvas>
-        <figcaption>3D model</figcaption>
-      </figure>
-    </div>
   </div>
 </section>
 
@@ -190,6 +173,44 @@
     <p class="fine">Pieces are artificial (imitation) jewellery with gold, rose gold or silver tone plating.</p>
   </div>
 </footer>
+
+<div id="piece" class="piece" hidden>
+  <div class="piece-dim"></div>
+  <section class="piece-panel" role="dialog" aria-modal="true" aria-labelledby="piece-name">
+    <button type="button" id="piece-close" class="glass glass-btn piece-x" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="pv">
+      <div class="pv-stage">
+        <img id="pv-img" alt="" draggable="false">
+        <canvas id="pv-3d" hidden aria-label="3D model of the piece. Drag to turn it."></canvas>
+        <p class="pv-hint" id="pv-hint" hidden>Drag to turn</p>
+        <button type="button" class="pv-arrow prev" aria-label="Previous image">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="pv-arrow next" aria-label="Next image">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="pv-count" id="pv-count" aria-live="polite"></p>
+      </div>
+      <div class="pv-thumbs" id="pv-thumbs" role="group" aria-label="Images of this piece"></div>
+    </div>
+    <div class="pinfo">
+      <p class="eyebrow dark" id="piece-kind"></p>
+      <h2 id="piece-name"></h2>
+      <p class="finish" id="piece-finish"></p>
+      <p class="pprice" id="piece-price"></p>
+      <p class="pline" id="piece-line"></p>
+      <dl class="pfacts" id="piece-facts"></dl>
+      <div class="pacts">
+        <button type="button" class="btn dark" id="piece-add">Add to bag</button>
+        <button type="button" class="link" id="piece-gift">Gift it in a box</button>
+      </div>
+      <a class="pwa" id="piece-wa" target="_blank" rel="noopener">Ask about this piece on WhatsApp</a>
+      <p class="pnote">Buy 2 pieces and save 10%, 3 and save 20%, 4 or more and save 40%.</p>
+    </div>
+  </section>
+</div>
 
 <div id="sheet" class="sheet" hidden>
   <div class="sheet-dim"></div>

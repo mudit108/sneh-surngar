@@ -1,16 +1,18 @@
-import { TYPES, DESIGNS, BOXES, STAGES, waLink } from './data.js';
+import { TYPES, DESIGNS, BOXES, STAGES, waLink, photosOf } from './data.js';
 import { initStory } from './scene.js';
 import { renderThumbs } from './thumbs.js';
 import { formatINR, tierFor } from './pricing.js';
 import { createStore, addItem } from './cart.js';
 import { initShop, finishOf } from './shop.js';
 import { initBag } from './bagui.js';
+import { initDetail } from './detail.js';
+import { startShuffle } from './shuffle.js';
 import { $, reduced, trapTab, toast } from './dom.js';
 
 const root = document.documentElement;
 const mobile = matchMedia('(max-width: 760px)').matches;
 const store = createStore();
-let shots = null; // product shot images, by DESIGNS index
+let shots = null; // 3D product shot images, by DESIGNS index, filled as they are drawn
 
 function hasWebGL() {
   try {
@@ -83,7 +85,6 @@ let builderLoad = null;
 function loadBuilder() {
   builderLoad ??= import('./builder.js')
     .then((m) => {
-      ensureShots(); // the piece picker shows the same product shots as the shop
       builder = m.initBuilder({ gl, mobile, store, shotFor, onAdded: () => bag.open() });
       return builder;
     })
@@ -100,23 +101,25 @@ new IntersectionObserver(([en], obs) => {
   loadBuilder();
 }, { rootMargin: '1200px' }).observe($('#gift'));
 
-initShop({ grid, filters: $('#filters'), store, onGift: goGift });
-const shotFor = (id) => shots?.[DESIGNS.findIndex((d) => d.id === id)] ?? null;
+// The bag, builder and category sheet show each piece's first real photo.
+const designOf = (id) => DESIGNS.find((d) => d.id === id);
+const shotFor = (id) => photosOf(designOf(id) ?? {})[0]?.small ?? null;
+const shot3d = (id) => shots?.[DESIGNS.findIndex((d) => d.id === id)] ?? null;
+const detail = initDetail({ store, gl, mobile, reduced, shot3d, onGift: (id) => goGift(id) });
+initShop({ grid, filters: $('#filters'), store, onGift: goGift, onOpen: (id) => detail.open(id) });
 const bag = initBag({ store, shotFor, onBuild: () => goGift() });
+startShuffle(grid, { reduced });
 
-// Product shots, rendered once and shared by the collection and the sheet.
+// 3D renders join each card's photos as they are drawn, one piece at a time.
 function ensureShots() {
-  if (shots || !gl) return shots;
-  try {
-    shots = renderThumbs(DESIGNS, mobile ? 420 : 560);
-    grid.querySelectorAll('.shot img').forEach((img, i) => { img.src = shots[i]; });
-    bag.refresh();
-    builder?.refreshShots?.();
-  } catch (err) {
-    console.error('Product shots failed', err);
-    root.classList.add('no-shots');
-  }
-  return shots;
+  if (shots || !gl) return;
+  shots = [];
+  renderThumbs(DESIGNS, mobile ? 420 : 560, (i, url) => {
+    shots[i] = url;
+    const img = grid.querySelector(`.card[data-id="${DESIGNS[i].id}"] [data-3d]`);
+    if (img) img.src = url;
+    detail.refresh(DESIGNS[i].id);
+  }).catch((err) => console.error('3D product shots failed', err));
 }
 if (gl) {
   new IntersectionObserver(([en], obs) => {
@@ -124,19 +127,6 @@ if (gl) {
     obs.disconnect();
     ensureShots();
   }, { rootMargin: '800px' }).observe(grid);
-} else {
-  root.classList.add('no-shots');
-}
-
-// Photo vs 3D compare: load the viewer when its section comes near.
-if (gl) {
-  new IntersectionObserver(([en], obs) => {
-    if (!en.isIntersecting) return;
-    obs.disconnect();
-    import('./compare.js')
-      .then((m) => m.initCompare({ canvas: $('#compare-canvas'), mobile, reduced }))
-      .catch((err) => console.error('Compare viewer failed to load', err));
-  }, { rootMargin: '600px' }).observe($('#compare'));
 }
 
 // Liquid glass sheet: opens from the tapped piece (or a chip) with that category.
@@ -166,12 +156,12 @@ function morph(opening) {
 function openSheet(type, x, y) {
   const t = TYPES.find((k) => k.key === type);
   const items = DESIGNS.map((d, i) => ({ d, i })).filter(({ d }) => d.type === type);
-  const imgs = ensureShots();
   $('#sheet-kind').textContent = t.label;
   $('#sheet-count').textContent = `${items.length} selected ${items.length === 1 ? 'piece' : 'pieces'}`;
   $('#sheet-list').innerHTML = items.map(({ d, i }) => {
     const finish = finishOf(d);
-    const img = imgs?.[i] ? `<img src="${imgs[i]}" alt="${d.name}, ${t.one} in ${finish}">` : '';
+    const src = shotFor(d.id);
+    const img = src ? `<img src="${src}" alt="${d.name}, ${t.one} in ${finish}">` : '';
     return `<li class="tile">${img}<div class="info"><h3>${d.name}</h3><p>${finish}</p>
       <button type="button" class="pill" data-add="${d.id}">Add · ${formatINR(d.price)}</button></div></li>`;
   }).join('');

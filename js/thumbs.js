@@ -1,17 +1,16 @@
-// Product shots for the collection cards: each design is rendered once in 3D
-// with its own metal and stone, then turned into an image. No photos needed.
+// 3D product shots for the shop cards: each design is rendered once with its
+// own metal and stone, then turned into an image. Pieces are drawn one at a
+// time between frames so twenty detailed models never freeze the page.
 import * as THREE from 'three';
-import { makeEnv, makeMats, tint, makeRing, makeNecklace, makeEarrings, makeBracelet, fit } from './jewels.js';
+import { makeEnv, makeMats, tint, makePiece } from './jewels.js';
 import { METALS, STONES } from './data.js';
 
-const BUILD = {
-  ring: [makeRing, 2.6, { y: 0.55, x: 0 }],
-  necklace: [makeNecklace, 3.2, { y: 0.35, x: 0 }],
-  earrings: [makeEarrings, 2.4, { y: 0.45, x: 0 }],
-  bracelet: [makeBracelet, 2.6, { y: 0.35, x: 0.85 }],
-};
+const nextFrame = () => new Promise((r) => (window.requestIdleCallback
+  ? requestIdleCallback(() => r(), { timeout: 200 })
+  : requestAnimationFrame(() => r())));
 
-export function renderThumbs(designs, size = 560) {
+// Calls onShot(index, url) as each shot is ready; resolves with all urls.
+export async function renderThumbs(designs, size = 560, onShot = () => {}) {
   const canvas = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
@@ -27,21 +26,25 @@ export function renderThumbs(designs, size = 560) {
   camera.position.set(0, 0.4, 7.2);
   camera.lookAt(0, 0, 0);
 
-  const urls = designs.map((d) => {
-    const mats = makeMats();
-    tint(mats, METALS[d.metal].color, STONES[d.stone].color);
-    const [make, fitSize, pose] = BUILD[d.type];
-    const piece = fit(make(mats, { seg: 10, style: d.style }), fitSize);
-    piece.rotation.set(pose.x, pose.y, 0);
-    scene.add(piece);
-    renderer.render(scene, camera);
-    const url = canvas.toDataURL('image/png');
-    scene.remove(piece);
-    Object.values(mats).forEach((m) => m.dispose());
-    return url;
-  });
-
-  renderer.dispose();
-  renderer.forceContextLoss();
+  const urls = [];
+  try {
+    for (const [i, d] of designs.entries()) {
+      await nextFrame();
+      const mats = makeMats();
+      tint(mats, METALS[d.metal].color, STONES[d.stone].color);
+      const { piece, pose } = makePiece(d, mats, { seg: 10 });
+      piece.rotation.set(pose.x, pose.y, 0);
+      scene.add(piece);
+      renderer.render(scene, camera);
+      urls[i] = canvas.toDataURL('image/png');
+      scene.remove(piece);
+      piece.traverse((o) => o.geometry?.dispose?.());
+      Object.values(mats).forEach((m) => m.dispose?.());
+      onShot(i, urls[i]);
+    }
+  } finally {
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
   return urls;
 }

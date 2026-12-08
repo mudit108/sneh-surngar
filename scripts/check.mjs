@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { DESIGNS, BOXES, MULTIBUY, DELIVERY, METALS, STONES, TYPES, photosOf } from '../js/data.js';
 
-const files = ['index.html', 'js/data.js', 'js/main.js', 'js/builder.js', 'js/bagui.js', 'js/shop.js', 'js/order.js'];
+const files = ['index.html', 'js/data.js', 'js/main.js', 'js/builder.js', 'js/bagui.js', 'js/shop.js', 'js/order.js', 'js/detail.js', 'js/shuffle.js'];
 const text = files.map((f) => [f, readFileSync(f, 'utf8')]);
 const problems = [];
 
@@ -29,6 +29,10 @@ for (const d of DESIGNS) {
   }
 }
 if (new Set(DESIGNS.map((d) => d.id)).size !== DESIGNS.length) problems.push('js/data.js: design ids are not unique');
+// Every style must have a 3D builder in the STYLES registry (jewels.js imports three, so read it as text).
+const registry = readFileSync('js/jewels.js', 'utf8').match(/export const STYLES = \{([\s\S]*?)\};/)?.[1] ?? '';
+const styles = new Set([...registry.matchAll(/(\w+): make\w+/g)].map((m) => m[1]));
+for (const d of DESIGNS) if (!styles.has(d.style)) problems.push(`js/jewels.js: no 3D builder for style "${d.style}" (${d.id})`);
 for (const b of BOXES) {
   if (!(b.fee >= 0) || ![2, 3, 4].includes(b.size)) problems.push(`js/data.js: box ${b.key} is malformed`);
 }

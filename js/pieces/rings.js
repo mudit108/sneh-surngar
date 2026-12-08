@@ -1,0 +1,70 @@
+// Aarohi Rings, modelled on the studio photos: two adjustable silver tone
+// rings, a solitaire in a halo and a flower cluster. Band in the XY plane,
+// stones on top (+y), tables facing up.
+import * as THREE from 'three';
+import { polished, gemMesh, pave, ring, glint, at, CLEAR } from './parts.js';
+
+const UP = new THREE.Vector3(0, 1, 0);
+
+// Open, adjustable band: the two ends pass each other under the head.
+function openBand(mats) {
+  const g = new THREE.Group();
+  const band = ring(polished(mats), 1, 0.09, { arc: Math.PI * 1.82, seg: 80 });
+  band.rotation.z = Math.PI / 2 + Math.PI * 0.09;
+  g.add(band);
+  for (const side of [-1, 1]) {
+    const end = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), polished(mats));
+    const a = Math.PI / 2 + side * Math.PI * 0.09;
+    g.add(at(end, Math.cos(a), Math.sin(a), side * 0.06));
+  }
+  return g;
+}
+
+// Table facing up.
+const upright = (m) => { m.rotation.x = -Math.PI / 2; return m; };
+
+function solitaireHead(mats) {
+  const g = new THREE.Group();
+  g.add(upright(gemMesh(mats, 0.56, { hex: CLEAR, seg: 16 })));
+  const halo = [];
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    halo.push(new THREE.Vector3(Math.cos(a) * 0.37, -0.03, Math.sin(a) * 0.37));
+  }
+  g.add(pave(mats, halo, 0.11, { hex: CLEAR, normal: UP }));
+  const rim = ring(polished(mats), 0.37, 0.03, { seg: 40 });
+  rim.rotation.x = Math.PI / 2;
+  g.add(at(rim, 0, -0.08));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const prong = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), polished(mats));
+    g.add(at(prong, Math.cos(a) * 0.27, 0.06, Math.sin(a) * 0.27));
+  }
+  return g;
+}
+
+function clusterHead(mats) {
+  const g = new THREE.Group();
+  g.add(upright(gemMesh(mats, 0.26, { hex: CLEAR })));
+  const ring6 = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    ring6.push(new THREE.Vector3(Math.cos(a) * 0.24, -0.02, Math.sin(a) * 0.24));
+  }
+  g.add(pave(mats, ring6, 0.2, { hex: CLEAR, normal: UP }));
+  return g;
+}
+
+export function makeSolitaireRings(mats) {
+  const g = new THREE.Group();
+  const a = openBand(mats);
+  a.add(at(solitaireHead(mats), 0, 1.12));
+  a.add(at(glint(mats, 0.3), -0.12, 1.22, 0.2));
+  const b = openBand(mats);
+  b.add(at(clusterHead(mats), 0, 1.06));
+  b.scale.setScalar(0.9);
+  g.add(at(a, -0.7, 0, 0));
+  g.add(at(b, 0.75, -0.1, -0.4));
+  b.rotation.y = -0.5;
+  return g;
+}

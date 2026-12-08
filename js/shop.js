@@ -1,5 +1,5 @@
 // The shop grid: every piece with its price, a type filter, Add to bag and Gift it.
-import { DESIGNS, TYPES, METALS, STONES } from './data.js';
+import { DESIGNS, TYPES, METALS, STONES, photosOf } from './data.js';
 import { formatINR } from './pricing.js';
 import { addItem } from './cart.js';
 import { $$, toast } from './dom.js';
@@ -9,13 +9,26 @@ export const swatches = (d) => [METALS[d.metal].css, STONES[d.stone].css].filter
   .map((c) => `<i style="--c:${c}"></i>`).join('');
 export const typeOne = (d) => TYPES.find((t) => t.key === d.type).label.replace(/s$/, '');
 
-function card(d) {
+export const CARD_SIZES = '(max-width: 760px) 50vw, (max-width: 1180px) 33vw, 380px';
+export const srcsetOf = (p) => `${p.small} 500w, ${p.src} 1000w`;
+
+// Real photos first, then the 3D render (filled in once it is drawn). One frame shows at a time.
+function frames(d) {
   const t = TYPES.find((x) => x.key === d.type);
+  const photos = photosOf(d).map((p, i) => `<img class="fr${i ? '' : ' on'}" data-kind="photo" src="${p.small}"
+    srcset="${srcsetOf(p)}" sizes="${CARD_SIZES}" width="500" height="500" loading="lazy" decoding="async"
+    alt="${i ? '' : `${d.name}, ${t.one} in ${finishOf(d)}, real photo`}">`);
+  return [...photos, '<img class="fr" data-kind="3d" data-3d alt="" width="500" height="500">'].join('');
+}
+
+function card(d) {
   return `<article class="card rv" data-type="${d.type}" data-id="${d.id}">
-    <figure class="shot"><img alt="${d.name}, ${t.one} in ${finishOf(d)}" width="560" height="560"></figure>
+    <button type="button" class="shot" data-open="${d.id}" aria-label="View ${d.name}: photos, 3D and details">
+      ${frames(d)}<span class="shot-tag" aria-hidden="true">Real photo</span>
+    </button>
     <div class="body">
       <p class="kind">${typeOne(d)}</p>
-      <h3>${d.name}</h3>
+      <h3><button type="button" class="name" data-open="${d.id}">${d.name}</button></h3>
       <p>${d.line}</p>
       <p class="finish">${swatches(d)}${finishOf(d)}</p>
       <p class="price">${formatINR(d.price)}</p>
@@ -27,7 +40,7 @@ function card(d) {
   </article>`;
 }
 
-export function initShop({ grid, filters, store, onGift }) {
+export function initShop({ grid, filters, store, onGift, onOpen }) {
   grid.innerHTML = DESIGNS.map(card).join('');
   filters.innerHTML = [['all', 'All'], ...TYPES.map((t) => [t.key, t.label])]
     .map(([k, label], i) => `<button type="button" class="fchip${i ? '' : ' on'}" data-f="${k}" aria-pressed="${i ? 'false' : 'true'}">${label}</button>`)
@@ -46,7 +59,10 @@ export function initShop({ grid, filters, store, onGift }) {
   grid.addEventListener('click', (e) => {
     const add = e.target.closest('[data-add]');
     const gift = e.target.closest('[data-gift]');
-    if (add) {
+    const open = e.target.closest('[data-open]');
+    if (open) {
+      onOpen(open.dataset.open, open);
+    } else if (add) {
       const d = DESIGNS.find((x) => x.id === add.dataset.add);
       store.update((bag) => addItem(bag, d.id));
       toast(`${d.name} added to your bag`);
