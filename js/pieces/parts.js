@@ -153,14 +153,24 @@ export function cableChain(curve, mat, { pitch = 0.085, r = 0.036, t = 0.009 } =
 export const snakeChain = (curve, mat, r = 0.018) => new THREE.Mesh(new THREE.TubeGeometry(curve, 260, r, 10), mat);
 
 // Flat herringbone ribbon that faces the viewer.
+const DOME_STEPS = 12;
 export function flatChain(curve, mat, w = 0.07, t = 0.014) {
+  // A lens cross-section, gently domed on both faces. Shape x runs across the band and
+  // shape y becomes the curve's binormal (z for a chain in the XY plane), so a face looks
+  // at the viewer whichever way the binormal points.
   const shape = new THREE.Shape();
-  shape.moveTo(-t / 2, -w / 2);
-  shape.lineTo(t / 2, -w / 2);
-  shape.lineTo(t / 2, w / 2);
-  shape.lineTo(-t / 2, w / 2);
+  shape.moveTo(-w / 2, 0);
+  for (let i = 1; i < DOME_STEPS; i++) {
+    const a = Math.PI - (i / DOME_STEPS) * Math.PI;
+    shape.lineTo(Math.cos(a) * (w / 2), (Math.sin(a) * t) / 2);
+  }
+  shape.lineTo(w / 2, 0);
+  for (let i = 1; i < DOME_STEPS; i++) {
+    const a = -(i / DOME_STEPS) * Math.PI;
+    shape.lineTo(Math.cos(a) * (w / 2), (Math.sin(a) * t) / 2);
+  }
   shape.closePath();
-  return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { steps: 260, extrudePath: curve, bevelEnabled: false }), mat);
+  return new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { steps: 320, extrudePath: curve, bevelEnabled: false }), mat);
 }
 
 // Small balls threaded along a curve every `pitch` (satellite chain stations).

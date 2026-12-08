@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { polished, stone, gemMesh, pave, stepCut, ring, glint, at, CLEAR } from './parts.js';
 
 const PINK = 0xf0a3c0;
-const FACE_CAMERA = 0.75; // tip the heads toward the viewer, as the rings are worn in the photos
+const FACE_CAMERA = 1.0; // tip the heads toward the viewer, as the rings are worn in the photos
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -28,20 +28,20 @@ const upright = (m) => { m.rotation.x = -Math.PI / 2; return m; };
 
 function solitaireHead(mats) {
   const g = new THREE.Group();
-  g.add(upright(gemMesh(mats, 0.56, { hex: CLEAR, seg: 16 })));
+  g.add(upright(gemMesh(mats, 0.7, { hex: CLEAR, seg: 16 })));
   const halo = [];
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * Math.PI * 2;
-    halo.push(new THREE.Vector3(Math.cos(a) * 0.37, -0.03, Math.sin(a) * 0.37));
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    halo.push(new THREE.Vector3(Math.cos(a) * 0.46, -0.03, Math.sin(a) * 0.46));
   }
-  g.add(pave(mats, halo, 0.11, { hex: CLEAR, normal: UP }));
-  const rim = ring(polished(mats), 0.37, 0.03, { seg: 40 });
+  g.add(pave(mats, halo, 0.14, { hex: CLEAR, normal: UP }));
+  const rim = ring(polished(mats), 0.46, 0.035, { seg: 48 });
   rim.rotation.x = Math.PI / 2;
   g.add(at(rim, 0, -0.08));
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
     const prong = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), polished(mats));
-    g.add(at(prong, Math.cos(a) * 0.27, 0.06, Math.sin(a) * 0.27));
+    g.add(at(prong, Math.cos(a) * 0.34, 0.07, Math.sin(a) * 0.34));
   }
   return g;
 }
@@ -52,17 +52,17 @@ function clusterHead(mats) {
   const grid = [];
   for (let i = -1; i <= 1; i++) {
     for (let j = -1; j <= 1; j++) {
-      const x = (i - j) * 0.13, z = (i + j) * 0.13;
+      const x = (i - j) * 0.16, z = (i + j) * 0.16;
       grid.push(new THREE.Vector3(x, 0, z));
     }
   }
-  g.add(pave(mats, grid, 0.17, { hex: CLEAR, normal: UP }));
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.5), polished(mats));
+  g.add(pave(mats, grid, 0.21, { hex: CLEAR, normal: UP }));
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.62), polished(mats));
   plate.rotation.y = Math.PI / 4;
   g.add(at(plate, 0, -0.06));
-  const pink = new THREE.Mesh(stepCut(0.2, 0.2, 0.12), stone(mats, PINK));
+  const pink = new THREE.Mesh(stepCut(0.24, 0.24, 0.14), stone(mats, PINK));
   pink.rotation.x = -Math.PI / 2;
-  g.add(at(pink, 0.34, -0.02, 0.22));
+  g.add(at(pink, 0.42, -0.02, 0.28));
   return g;
 }
 

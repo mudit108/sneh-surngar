@@ -49,22 +49,23 @@ export function makeTrikon(mats) {
   return g;
 }
 
-// Gold claw setting behind a marquise stone, so the stone reads as set, not loose.
-function petalSetting(mats, w, l) {
-  const m = new THREE.Mesh(extrude(leafShape(w, l), 0.012, 0.006), polished(mats));
-  m.position.z = -0.022;
-  return m;
-}
-
-// One marquise stone in its gold setting, pointing along +y.
+// A gold petal pave-set with a line of small round stones that shrink toward the tips,
+// the way the charms in the photos sparkle. Points along +y.
+const PETAL_STONES = 3;
 function setPetal(mats, w, l) {
   const g = new THREE.Group();
-  g.add(petalSetting(mats, w * 1.35, l * 1.18));
-  g.add(gemMesh(mats, w, { aspect: l / w, hex: CLEAR }));
+  const plate = new THREE.Mesh(extrude(leafShape(w * 1.15, l), 0.012, 0.006), polished(mats));
+  plate.position.z = -0.014;
+  g.add(plate);
+  for (let i = 0; i < PETAL_STONES; i++) {
+    const y = ((i + 0.5) / PETAL_STONES - 0.5) * l * 0.62;
+    const size = w * 0.62 * Math.sqrt(Math.max(0.2, 1 - ((2 * y) / l) ** 2));
+    g.add(at(gemMesh(mats, size, { hex: CLEAR }), 0, y, 0.004));
+  }
   return g;
 }
 
-// Flower of six marquise petals round a centre stone.
+// Flower of six pave petals round a centre stone.
 function flower(mats, size = 0.16) {
   const g = new THREE.Group();
   for (let i = 0; i < 6; i++) {
@@ -228,7 +229,7 @@ export function makeVine(mats) {
 // A flat, mirror-bright herringbone chain with a tiny pink flower drop.
 export function makeSnake(mats) {
   const g = new THREE.Group();
-  g.add(flatChain(neckCurve(NECK), polished(mats), 0.045, 0.01));
+  g.add(flatChain(neckCurve(NECK), satin(mats), 0.05, 0.012));
   const p = new THREE.Group();
   p.add(at(ring(polished(mats), 0.025, 0.007), 0, -0.03));
   p.add(at(gemMesh(mats, 0.08, { aspect: 1.35 }), 0, -0.12, 0.01));
