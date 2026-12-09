@@ -57,7 +57,8 @@ const navEl = $('.nav');
 const endChap = $('.chap.end');
 function safeArea() {
   const h = $('.stage').clientHeight;
-  const navBottom = navEl.offsetHeight + 8;
+  // The festive ribbon hangs below the nav, so measure down to whichever is lower.
+  const navBottom = Math.max(navEl.offsetHeight, $('.fest-bar', navEl)?.getBoundingClientRect().bottom ?? 0) + 8;
   const top = endChap.offsetTop;
   const bottom = top + endChap.offsetHeight;
   return (top + bottom) / 2 > h / 2

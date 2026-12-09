@@ -256,13 +256,13 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
     const fa = ease(seg(f, 0, 0.5));
     const portrait = aspect < 0.9;
     const wide = aspect > 1.1;
-    const distRing = Math.max(8, 1.9 / (tan * aspect));
+    const distRing = portrait ? Math.max(7, 1.7 / (tan * aspect)) : Math.max(8, 1.9 / (tan * aspect));
     const distChest = portrait ? 2.85 / (tan * aspect) : Math.max(13, 3.4 / (tan * aspect));
     const chestLookY = portrait ? -2.6 : 0.1;
     const chestCamY = portrait ? distChest * 0.62 : chestLookY + distChest * Math.sin(BOX_ELEV);
     const chestCamZ = portrait ? distChest * 0.82 : distChest * Math.cos(BOX_ELEV);
     const offX = wide ? lerp(-1.15, -0.9, fa) : 0;
-    const offY = wide ? 0 : lerp(-0.85, 0, fa);
+    const offY = wide ? 0 : lerp(portrait ? -0.7 : -0.85, 0, fa);
     pointer.sx += (pointer.x - pointer.sx) * 0.06;
     pointer.sy += (pointer.y - pointer.sy) * 0.06;
     if (chestFit) {
@@ -310,6 +310,8 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
   }
 
   new ResizeObserver(() => (staticMode ? renderStatic() : resize())).observe(canvas);
+  // Also refit when the page layout changes without the canvas resizing (e.g. the festive ribbon).
+  addEventListener('resize', () => (staticMode ? renderStatic() : resize()));
   // Web fonts change the caption height, which changes the free band for the box.
   document.fonts?.ready.then(() => (staticMode ? renderStatic() : resize()));
   window.addEventListener('pointermove', (ev) => {

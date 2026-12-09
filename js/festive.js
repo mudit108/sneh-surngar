@@ -22,6 +22,7 @@ function ribbon() {
     <button type="button" class="fest-x" aria-label="Hide the festive offer">&times;</button>`;
   bar.querySelector('.fest-x').addEventListener('click', () => {
     bar.remove();
+    dispatchEvent(new Event('resize')); // the 3D box can use the freed space
     try { sessionStorage.setItem(HIDE_KEY, '1'); } catch { /* private mode: hide for this page only */ }
   });
   return bar;
@@ -169,7 +170,10 @@ export function initFestive({ store, reduced, mobile }) {
   document.documentElement.classList.add('festive');
   let hidden = false;
   try { hidden = sessionStorage.getItem(HIDE_KEY) === '1'; } catch { /* storage blocked */ }
-  if (!hidden) $('.nav').append(ribbon());
+  if (!hidden) {
+    $('.nav').append(ribbon());
+    dispatchEvent(new Event('resize'));
+  }
   const eyebrow = $('.chap.hero .eyebrow');
   if (eyebrow) eyebrow.textContent = `The ${FESTIVE.name} edit`;
   const stage = $('.story .stage');
