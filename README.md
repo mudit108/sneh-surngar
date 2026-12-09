@@ -20,6 +20,7 @@ Open http://localhost:4174 (ES modules need a server; `file://` will not work). 
 - Pieces and prices live in `DESIGNS` in `js/data.js`. Box sizes and discounts in `BOXES`, colours in `BOX_COLOURS` and `RIBBONS`, multi-buy tiers in `MULTIBUY`.
 - `js/pricing.js`: pure price maths (box discount, packaging fee, multi-buy, festive code). `js/cart.js`: bag state in localStorage. `js/order.js`: the WhatsApp order text.
 - `js/festive.js` + `css/festive.css`: the Christmas and New Year theme (ribbon, fairy lights, gold snow) and `?code=` links. The code, its discount and its dates live in `FESTIVE` in `js/data.js`; the theme and the code switch themselves off after `until`. Share `https://sneh01.vercel.app/?code=SNEH15` to put the code straight into a buyer's bag.
+- `js/reviews.js`: customer reviews by piece. Stars and counts on cards and in the piece view are worked out from these lists. `SAMPLE_REVIEWS` shows placeholder reviews on the test site; `scripts/check.mjs` fails on main while it is true.
 - `js/shop.js`: shop grid and filters. `js/bagui.js`: the bag drawer. `css/shop.css`: shop, bag, FAQ.
 - Gift boxes: `js/boxparts.js` (shared box pieces: linen, ribbon, bow, lettering), `js/boxes.js` (Jodi drawer box, Trio hatbox, Khazana chest), `js/builder3d.js` (the turntable scene), `js/builder.js` (the 4 step builder). `css/builder.css`. The builder loads only when you scroll near it.
 

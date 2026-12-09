@@ -2,8 +2,9 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { DESIGNS, BOXES, MULTIBUY, DELIVERY, METALS, STONES, TYPES, photosOf } from '../js/data.js';
+import { SAMPLE_REVIEWS } from '../js/reviews.js';
 
-const files = ['index.html', 'js/data.js', 'js/main.js', 'js/builder.js', 'js/bagui.js', 'js/shop.js', 'js/order.js', 'js/detail.js', 'js/shuffle.js', 'js/festive.js'];
+const files = ['index.html', 'js/data.js', 'js/main.js', 'js/builder.js', 'js/bagui.js', 'js/shop.js', 'js/order.js', 'js/detail.js', 'js/shuffle.js', 'js/festive.js', 'js/reviews.js'];
 const text = files.map((f) => [f, readFileSync(f, 'utf8')]);
 const problems = [];
 
@@ -42,6 +43,9 @@ for (const t of MULTIBUY) {
 if (!(DELIVERY.fee >= 0 && DELIVERY.freeFrom > 0 && DELIVERY.city)) {
   problems.push('js/data.js: DELIVERY is malformed');
 }
+// Sample reviews are for the test site only: main must carry real reviews (or none).
+const branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim();
+if (SAMPLE_REVIEWS && branch === 'main') problems.push('js/reviews.js: SAMPLE_REVIEWS is true on main. Add the real reviews and set it to false first.');
 try {
   execSync('node --test tests/*.test.mjs', { stdio: 'pipe' });
 } catch (e) {

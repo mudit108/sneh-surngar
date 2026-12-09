@@ -6,6 +6,7 @@ import { formatINR } from './pricing.js';
 import { addItem } from './cart.js';
 import { finishOf, swatches, typeOne, srcsetOf } from './shop.js';
 import { $, $$, esc, trapTab, toast } from './dom.js';
+import { summaryOf, reviewsOf, starsHTML, SAMPLE_REVIEWS } from './reviews.js';
 
 const HASH = /^#piece-([a-z0-9]+)$/;
 const SWIPE = 40; // px
@@ -64,6 +65,47 @@ export function initDetail({ store, gl, mobile, reduced, shot3d, onGift }) {
     $$('button', thumbs).forEach((b, k) => b.setAttribute('aria-current', String(k === index)));
   }
 
+  const SHOW_FIRST = 3;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthOf = (date) => {
+    const [y, m] = String(date || '').split('-').map(Number);
+    return y && m >= 1 && m <= 12 ? `${MONTHS[m - 1]} ${y}` : '';
+  };
+
+  function reviewItem(rev) {
+    const who = [rev.name, rev.city].filter(Boolean).map(esc).join(', ');
+    return `<li>${starsHTML(rev.stars)}<p>${esc(rev.text)}</p>
+      <p class="prev-who">${who}${who && rev.date ? ' &middot; ' : ''}${monthOf(rev.date)}</p></li>`;
+  }
+
+  // Average, a bar per star level, then the written reviews (newest first).
+  function fillReviews(piece) {
+    const box = $('#piece-reviews');
+    const s = summaryOf(piece.id);
+    const list = reviewsOf(piece.id);
+    const ask = waLink(`Hi Sneh Shringar, I would like to review ${piece.name}. Stars (1 to 5): \nMy review: `);
+    const head = `<div class="prevs-head"><h3 id="prevs-h">Reviews</h3>${SAMPLE_REVIEWS ? '<span class="prevs-sample">Sample, for preview</span>' : ''}</div>`;
+    if (!s.count) {
+      box.innerHTML = `${head}<p class="prevs-none">No reviews yet. Bought this piece? <a href="${ask}" target="_blank" rel="noopener">Review it on WhatsApp</a>.</p>`;
+      return;
+    }
+    const bars = [5, 4, 3, 2, 1].map((n) => {
+      const c = s.dist[n - 1];
+      return `<li><span>${n}</span><i style="--p:${Math.round((c / s.count) * 100)}%"></i><span>${c}</span></li>`;
+    }).join('');
+    box.innerHTML = `${head}
+      <div class="prevs-sum"><b>${s.avg.toFixed(1)}</b><div>${starsHTML(s.avg)}<p>${s.count} review${s.count === 1 ? '' : 's'}</p></div>
+        <ul class="prevs-bars" aria-label="Reviews by stars">${bars}</ul></div>
+      <ul class="prevs-list">${list.map(reviewItem).join('')}</ul>
+      ${list.length > SHOW_FIRST ? `<button type="button" class="link prevs-more">Show all ${list.length} reviews</button>` : ''}
+      <a class="prevs-ask" href="${ask}" target="_blank" rel="noopener">Bought this piece? Review it on WhatsApp</a>`;
+    box.classList.toggle('all', list.length <= SHOW_FIRST);
+    $('.prevs-more', box)?.addEventListener('click', (e) => {
+      box.classList.add('all');
+      e.currentTarget.remove();
+    });
+  }
+
   function fill(piece) {
     d = piece;
     items = itemsOf(piece);
@@ -81,6 +123,7 @@ export function initDetail({ store, gl, mobile, reduced, shot3d, onGift }) {
       ...(stones && !piece.finish ? [['Stones', stones]] : []),
       ['Photos', `${n} real ${n === 1 ? 'photo' : 'photos'}${gl ? ' and a 3D model' : ''}`],
     ];
+    fillReviews(piece);
     $('#piece-facts').innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
     $('#piece-wa').href = waLink(`Hi Sneh Shringar, I would like to ask about ${piece.name} (${location.origin}${location.pathname}#piece-${piece.id}).`);
     thumbs.innerHTML = items.map((it, k) => `<button type="button" data-k="${k}" aria-label="${it.label} ${k + 1}">${

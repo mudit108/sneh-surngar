@@ -3,6 +3,7 @@ import { DESIGNS, TYPES, METALS, STONES, photosOf } from './data.js';
 import { formatINR } from './pricing.js';
 import { addItem } from './cart.js';
 import { $$, toast } from './dom.js';
+import { summaryOf, starsHTML, SAMPLE_REVIEWS } from './reviews.js';
 
 export const finishOf = (d) => d.finish ?? [METALS[d.metal].label, STONES[d.stone].label].filter(Boolean).join(', ');
 export const swatches = (d) => [METALS[d.metal].css, STONES[d.stone].css].filter(Boolean)
@@ -21,6 +22,13 @@ function frames(d) {
   return [...photos, '<img class="fr" data-kind="3d" data-3d alt="" width="500" height="500">'].join('');
 }
 
+// Stars and review count under the name, or "New piece" before the first review.
+export function rateLine(id) {
+  const s = summaryOf(id);
+  if (!s.count) return '<p class="rate new">New piece</p>';
+  return `<p class="rate">${starsHTML(s.avg)}<b>${s.avg.toFixed(1)}</b><span>(${s.count} review${s.count === 1 ? '' : 's'}${SAMPLE_REVIEWS ? ', sample' : ''})</span></p>`;
+}
+
 function card(d) {
   return `<article class="card rv" data-type="${d.type}" data-id="${d.id}">
     <button type="button" class="shot" data-open="${d.id}" aria-label="View ${d.name}: photos, 3D and details">
@@ -29,6 +37,7 @@ function card(d) {
     <div class="body">
       <p class="kind">${typeOne(d)}</p>
       <h3><button type="button" class="name" data-open="${d.id}">${d.name}</button></h3>
+      ${rateLine(d.id)}
       <p>${d.line}</p>
       <p class="finish">${swatches(d)}${finishOf(d)}</p>
       <p class="price">${formatINR(d.price)}</p>
