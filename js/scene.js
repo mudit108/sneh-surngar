@@ -310,8 +310,9 @@ export function initStory({ canvas, section, mobile, staticMode, onProgress, saf
   }
 
   new ResizeObserver(() => (staticMode ? renderStatic() : resize())).observe(canvas);
-  // Also refit when the page layout changes without the canvas resizing (e.g. the festive ribbon).
-  addEventListener('resize', () => (staticMode ? renderStatic() : resize()));
+  // Also refit when the page layout changes without the canvas resizing (the festive ribbon comes or goes).
+  // Not on window resize: iPhone Safari fires that as its address bar shrinks, which would jolt the story.
+  addEventListener('sneh:layout', () => (staticMode ? renderStatic() : resize()));
   // Web fonts change the caption height, which changes the free band for the box.
   document.fonts?.ready.then(() => (staticMode ? renderStatic() : resize()));
   window.addEventListener('pointermove', (ev) => {

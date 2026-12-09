@@ -90,3 +90,5 @@
 @media (prefers-reduced-motion:reduce){
   .festive .nav::after,.fest-bar::after,.fest-baubles span{animation:none}
 }
+/* Menu jumps land below the ribbon. --fest-h is the ribbon's height, set by festive.js. */
+.festive{scroll-padding-top:var(--fest-h,0px)}

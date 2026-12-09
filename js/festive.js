@@ -10,6 +10,10 @@ const pct = (off) => `${Math.round(off * 100)}%`;
 const HIDE_KEY = 'sneh-fest-bar-hidden';
 const FLAKES = { desktop: 70, mobile: 34 };
 const DAY = 86400000;
+const LAYOUT = 'sneh:layout'; // tells the story scene the free space above the 3D box changed
+
+// Section jumps stop below the ribbon, not under it.
+const setRibbonRoom = (px) => document.documentElement.style.setProperty('--fest-h', `${px}px`);
 const askLink = (label) => `<a href="${waLink(`Hi ${BRAND}, could I have the ${FESTIVE.name} code?`)}" target="_blank" rel="noopener">${label}</a>`;
 
 function ribbon() {
@@ -22,7 +26,8 @@ function ribbon() {
     <button type="button" class="fest-x" aria-label="Hide the festive offer">&times;</button>`;
   bar.querySelector('.fest-x').addEventListener('click', () => {
     bar.remove();
-    dispatchEvent(new Event('resize')); // the 3D box can use the freed space
+    setRibbonRoom(0);
+    dispatchEvent(new Event(LAYOUT)); // the 3D box can use the freed space
     try { sessionStorage.setItem(HIDE_KEY, '1'); } catch { /* private mode: hide for this page only */ }
   });
   return bar;
@@ -88,10 +93,12 @@ function snow(stage, mobile) {
 
   const size = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
+    const sameWidth = canvas.clientWidth === w;
     w = canvas.clientWidth; h = canvas.clientHeight;
     canvas.width = w * dpr; canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    flakes = Array.from({ length: mobile ? FLAKES.mobile : FLAKES.desktop }, () => makeFlake(w, h, false));
+    const count = mobile ? FLAKES.mobile : FLAKES.desktop;
+    if (flakes.length !== count || !sameWidth) flakes = Array.from({ length: count }, () => makeFlake(w, h, false));
   };
   const frame = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
@@ -111,7 +118,8 @@ function snow(stage, mobile) {
   };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(stage);
   document.addEventListener('visibilitychange', run);
-  addEventListener('resize', () => { size(); run(); });
+  // Follows the stage's own size (100svh), so the iPhone address bar sliding away does not restart the snow.
+  new ResizeObserver(() => { size(); run(); }).observe(canvas);
   size();
   run();
 }
@@ -171,8 +179,10 @@ export function initFestive({ store, reduced, mobile }) {
   let hidden = false;
   try { hidden = sessionStorage.getItem(HIDE_KEY) === '1'; } catch { /* storage blocked */ }
   if (!hidden) {
-    $('.nav').append(ribbon());
-    dispatchEvent(new Event('resize'));
+    const bar = ribbon();
+    $('.nav').append(bar);
+    setRibbonRoom(bar.offsetHeight);
+    dispatchEvent(new Event(LAYOUT));
   }
   const eyebrow = $('.chap.hero .eyebrow');
   if (eyebrow) eyebrow.textContent = `The ${FESTIVE.name} edit`;
