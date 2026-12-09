@@ -1,7 +1,7 @@
 // A piece's detail view: its real photos, its 3D render and a live 3D view
 // to turn, with the basics and the actions (bag, gift box, WhatsApp).
 // Every piece has its own link, #piece-<id>, so it can be shared.
-import { DESIGNS, TYPES, STONES, photosOf, waLink } from './data.js';
+import { DESIGNS, TYPES, STONES, BRAND, photosOf, waLink } from './data.js';
 import { formatINR } from './pricing.js';
 import { addItem } from './cart.js';
 import { finishOf, swatches, typeOne, srcsetOf } from './shop.js';
@@ -83,7 +83,7 @@ export function initDetail({ store, gl, mobile, reduced, shot3d, onGift }) {
     const box = $('#piece-reviews');
     const s = summaryOf(piece.id);
     const list = reviewsOf(piece.id);
-    const ask = waLink(`Hi Sneh Shringar, I would like to review ${piece.name}. Stars (1 to 5): \nMy review: `);
+    const ask = waLink(`Hi ${BRAND}, I would like to review ${piece.name}. Stars (1 to 5): \nMy review: `);
     const head = `<div class="prevs-head"><h3 id="prevs-h">Reviews</h3>${SAMPLE_REVIEWS ? '<span class="prevs-sample">Sample, for preview</span>' : ''}</div>`;
     if (!s.count) {
       box.innerHTML = `${head}<p class="prevs-none">No reviews yet. Bought this piece? <a href="${ask}" target="_blank" rel="noopener">Review it on WhatsApp</a>.</p>`;
@@ -125,7 +125,7 @@ export function initDetail({ store, gl, mobile, reduced, shot3d, onGift }) {
     ];
     fillReviews(piece);
     $('#piece-facts').innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-    $('#piece-wa').href = waLink(`Hi Sneh Shringar, I would like to ask about ${piece.name} (${location.origin}${location.pathname}#piece-${piece.id}).`);
+    $('#piece-wa').href = waLink(`Hi ${BRAND}, I would like to ask about ${piece.name} (${location.origin}${location.pathname}#piece-${piece.id}).`);
     thumbs.innerHTML = items.map((it, k) => `<button type="button" data-k="${k}" aria-label="${it.label} ${k + 1}">${
       it.thumb ? `<img src="${it.thumb}" alt="" width="72" height="72">` : ''}${it.kind === 'live' ? '<span>3D</span>' : ''}</button>`).join('');
     $('.pv-arrow.prev').hidden = items.length < 2;
