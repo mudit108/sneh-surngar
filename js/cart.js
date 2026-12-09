@@ -1,11 +1,12 @@
 // The shopping bag: single pieces plus finished gift boxes, kept in localStorage.
 // Every change returns a new bag; nothing is changed in place.
 import { DESIGNS, BOXES, BOX_COLOURS, RIBBONS, NOTE_MAX, NAME_MAX } from './data.js';
+import { cleanCode } from './pricing.js';
 
 const KEY = 'sneh-bag-v1';
 const MAX_QTY = 20;
 
-export const emptyBag = () => ({ items: [], boxes: [], surat: false });
+export const emptyBag = () => ({ items: [], boxes: [], surat: false, code: '' });
 
 const clampQty = (q) => Math.max(0, Math.min(MAX_QTY, Math.floor(Number(q) || 0)));
 
@@ -27,6 +28,7 @@ export const removeItem = (bag, id) => ({ ...bag, items: bag.items.filter((it) =
 export const addBox = (bag, box) => ({ ...bag, boxes: [...bag.boxes, { ...box, pieces: [...box.pieces] }] });
 export const removeBox = (bag, uid) => ({ ...bag, boxes: bag.boxes.filter((b) => b.uid !== uid) });
 export const setSurat = (bag, surat) => ({ ...bag, surat: Boolean(surat) });
+export const setCode = (bag, code) => ({ ...bag, code: cleanCode(code) });
 
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '');
 
@@ -58,7 +60,7 @@ export function sanitize(raw, cat = { DESIGNS, BOXES }) {
       note: text(b.note, NOTE_MAX),
     }];
   });
-  return { items, boxes, surat: data.surat === true };
+  return { items, boxes, surat: data.surat === true, code: cleanCode(data.code) };
 }
 
 // A tiny store for the page: holds the bag, saves it, tells listeners when it changes.

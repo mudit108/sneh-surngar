@@ -29,6 +29,7 @@ export function orderMessage(priced) {
   });
   out.push('', `Pieces: ${priced.pieceCount}`, `Subtotal: ${formatINR(priced.subtotal)}`);
   if (priced.multiSave) out.push(`Multi-buy ${pct(priced.multiOff)} off: -${formatINR(priced.multiSave)}`);
+  if (priced.festSave) out.push(`Festive code ${priced.code}, extra ${pct(priced.festOff)} off: -${formatINR(priced.festSave)}`);
   out.push(`Deliver to: ${priced.surat ? DELIVERY.city : `Outside ${DELIVERY.city}`}`);
   out.push(`Delivery: ${priced.delivery ? formatINR(priced.delivery) : 'Free'}`);
   out.push(`Total: ${formatINR(priced.total)}`, '', 'Please confirm availability and my address. Thank you!');

@@ -86,6 +86,17 @@ export const MULTIBUY = [
   { min: 2, off: 0.1 },
 ];
 
+// Christmas and New Year offer: an extra `off` after multi-buy for anyone with the code.
+// The theme and the code switch themselves on at `from` and off at `until` (India time).
+export const FESTIVE = {
+  name: 'Christmas and New Year',
+  code: 'SNEH15',
+  off: 0.15,
+  from: '2026-12-01T00:00:00+05:30',
+  until: '2027-01-02T00:00:00+05:30',
+  lastDay: '1 Jan',
+};
+
 // Delivery charge in rupees, waived in Surat and on orders of freeFrom or more after discount.
 export const DELIVERY = { fee: 150, freeFrom: 1000, city: 'Surat' };
 
