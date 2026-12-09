@@ -184,7 +184,8 @@ html.sheet-open{overflow:hidden}
   .cards{grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
   .card .body{padding:14px 14px 16px;gap:4px}
   .card h3{font-size:1.3rem}
-  .card .body>p:not(.kind):not(.finish):not(.price){display:none}
+  .card .body>p:not(.kind):not(.finish):not(.price):not(.rate){display:none}
+  .card .rate{font-size:.72rem;gap:4px;flex-wrap:wrap}
   .card .finish{font-size:.72rem}
   .card .btn{padding:9px 12px;font-size:.66rem}
 }
