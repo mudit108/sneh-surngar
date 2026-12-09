@@ -1,7 +1,7 @@
 // The bag drawer: lists pieces and gift boxes, shows the savings and delivery, sends the order on WhatsApp.
-import { BOX_COLOURS, RIBBONS, MULTIBUY, DELIVERY } from './data.js';
-import { priceBag, formatINR } from './pricing.js';
-import { setQty, removeItem, removeBox, emptyBag, setSurat } from './cart.js';
+import { BOX_COLOURS, RIBBONS, MULTIBUY, DELIVERY, FESTIVE, BRAND } from './data.js';
+import { priceBag, formatINR, festiveOn } from './pricing.js';
+import { setQty, removeItem, removeBox, emptyBag, setSurat, setCode } from './cart.js';
 import { orderMessage } from './order.js';
 import { waLink } from './data.js';
 import { $, $$, esc, trapTab } from './dom.js';
@@ -49,6 +49,24 @@ function hintText(p) {
   return multi + ship;
 }
 
+const askCode = (word = 'Ask') => `<a href="${waLink(`Hi ${BRAND}, could I have the ${FESTIVE.name} code?`)}" target="_blank" rel="noopener">${word} us on WhatsApp</a>`;
+
+// The festive code box: shown while the offer runs, or while an old code is still in the bag.
+function renderCode(p) {
+  const form = $('#bag-code');
+  form.hidden = !(festiveOn(FESTIVE) || p.code);
+  if (form.hidden) return;
+  const input = $('#bag-code-in');
+  if (document.activeElement !== input) input.value = p.code;
+  form.dataset.state = p.codeStatus;
+  $('#bag-code-msg').innerHTML = {
+    none: `${FESTIVE.name}: an extra ${pct(FESTIVE.off)} off with our festive code, till ${FESTIVE.lastDay}. No code yet? ${askCode()}.`,
+    ok: `${esc(p.code)} applied: an extra ${pct(p.festOff)} off. <button type="button" class="link" data-code-rm>Remove</button>`,
+    bad: `That code does not work. Check the spelling, or ${askCode('ask')}.`,
+    off: `The festive offer has ended. <button type="button" class="link" data-code-rm>Remove code</button>`,
+  }[p.codeStatus];
+}
+
 const deliveryLabel = (p) => {
   if (p.deliveryFree === 'surat') return 'Free in Surat';
   if (p.deliveryFree === 'over') return 'Free';
@@ -82,10 +100,12 @@ export function initBag({ store, shotFor, onBuild }) {
     $('#bag-hint').textContent = hintText(p);
     const tiers = [...MULTIBUY].sort((a, b) => a.min - b.min).map((t, i, all) => `${t.min}${i === all.length - 1 ? '+' : ''} pieces ${pct(t.off)}`).join(', ');
     $('#bag-tiers').textContent = `Multi-buy: ${tiers} off. Delivery ${formatINR(DELIVERY.fee)} under ${formatINR(DELIVERY.freeFrom)}, free in ${DELIVERY.city}.`;
+    renderCode(p);
     $$('[data-surat]', root).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.surat === String(p.surat))));
     $('#bag-lines').innerHTML = [
       ['Subtotal', formatINR(p.subtotal)],
       p.multiSave ? [`Multi-buy ${pct(p.multiOff)} off`, `-${formatINR(p.multiSave)}`] : null,
+      p.festSave ? [`Festive code, extra ${pct(p.festOff)} off`, `-${formatINR(p.festSave)}`] : null,
       ['Delivery', deliveryLabel(p)],
     ].filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     $('#bag-total').textContent = formatINR(p.total);
@@ -121,7 +141,14 @@ export function initBag({ store, shotFor, onBuild }) {
     if (rmbox) store.update((b) => removeBox(b, rmbox));
     if (t.dataset.surat) store.update((b) => setSurat(b, t.dataset.surat === 'true'));
     if ('build' in t.dataset) { close(); onBuild(); }
+    if ('codeRm' in t.dataset) { store.update((b) => setCode(b, '')); $('#bag-code-in').focus(); }
     if (t.id === 'bag-clear') store.update((b) => ({ ...emptyBag(), surat: b.surat }));
+  });
+  $('#bag-code').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#bag-code-in');
+    store.update((b) => setCode(b, input.value));
+    input.value = store.get().code;
   });
   document.addEventListener('keydown', (e) => {
     if (root.hidden) return;

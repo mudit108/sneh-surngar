@@ -7,6 +7,7 @@ import { initShop, finishOf } from './shop.js';
 import { initBag } from './bagui.js';
 import { initDetail } from './detail.js';
 import { startShuffle } from './shuffle.js';
+import { initFestive } from './festive.js';
 import { $, reduced, trapTab, toast } from './dom.js';
 
 const root = document.documentElement;
@@ -109,6 +110,7 @@ const detail = initDetail({ store, gl, mobile, reduced, shot3d, onGift: (id) => 
 initShop({ grid, filters: $('#filters'), store, onGift: goGift, onOpen: (id) => detail.open(id) });
 const bag = initBag({ store, shotFor, onBuild: () => goGift() });
 startShuffle(grid, { reduced });
+initFestive({ store, reduced, mobile });
 
 // 3D renders join each card's photos as they are drawn, one piece at a time.
 function ensureShots() {

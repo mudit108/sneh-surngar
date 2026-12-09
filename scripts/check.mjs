@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { DESIGNS, BOXES, MULTIBUY, DELIVERY, METALS, STONES, TYPES, photosOf } from '../js/data.js';
 
-const files = ['index.html', 'js/data.js', 'js/main.js', 'js/builder.js', 'js/bagui.js', 'js/shop.js', 'js/order.js', 'js/detail.js', 'js/shuffle.js'];
+const files = ['index.html', 'js/data.js', 'js/main.js', 'js/builder.js', 'js/bagui.js', 'js/shop.js', 'js/order.js', 'js/detail.js', 'js/shuffle.js', 'js/festive.js'];
 const text = files.map((f) => [f, readFileSync(f, 'utf8')]);
 const problems = [];
 

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/shop.css">
 <link rel="stylesheet" href="css/builder.css">
 <link rel="stylesheet" href="css/detail.css">
+<link rel="stylesheet" href="css/festive.css">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -250,6 +251,14 @@
         <button type="button" role="radio" data-surat="true" aria-checked="false">Surat</button>
         <button type="button" role="radio" data-surat="false" aria-checked="true">Elsewhere in India</button>
       </div>
+      <form class="bag-code" id="bag-code" hidden>
+        <label for="bag-code-in">Festive code</label>
+        <div class="bag-code-row">
+          <input id="bag-code-in" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="Enter your code">
+          <button type="submit">Apply</button>
+        </div>
+        <p id="bag-code-msg" class="bag-code-msg" aria-live="polite"></p>
+      </form>
       <dl id="bag-lines" class="bag-lines"></dl>
       <div class="bag-total"><span>Total</span><b id="bag-total"></b></div>
       <p class="bag-saved" id="bag-saved"></p>
