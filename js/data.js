@@ -90,7 +90,7 @@ export const MULTIBUY = [
 // The theme and the code switch themselves on at `from` and off at `until` (India time).
 export const FESTIVE = {
   name: 'Christmas and New Year',
-  code: 'SNEH15',
+  codeHash: '084a7abad70c9b', // the code's fingerprint: codeHash() in pricing.js makes a new one
   off: 0.15,
   from: '2026-12-01T00:00:00+05:30',
   until: '2027-01-02T00:00:00+05:30',

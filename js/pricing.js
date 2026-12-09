@@ -9,6 +9,23 @@ const defaults = () => ({ DESIGNS: DATA.DESIGNS, BOXES: DATA.BOXES, MULTIBUY: DA
 
 export const cleanCode = (v) => (typeof v === 'string' ? v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20) : '');
 
+// A short fingerprint of a code (53-bit cyrb53, 14 hex digits), so data.js never holds the code itself.
+// It only keeps the code out of plain sight; every order is still confirmed on WhatsApp.
+// New code: node -e "import('./js/pricing.js').then((m) => console.log(m.codeHash('NEWCODE')))"
+export function codeHash(v) {
+  const s = cleanCode(v);
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i += 1) {
+    const ch = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0');
+}
+
 // True while the festive offer is running.
 export function festiveOn(rule, now = new Date()) {
   if (!rule) return false;
@@ -20,7 +37,7 @@ export function festiveOn(rule, now = new Date()) {
 export function checkCode(code, rule, now = new Date()) {
   const c = cleanCode(code);
   if (!c) return 'none';
-  if (!rule || c !== rule.code) return 'bad';
+  if (!rule || codeHash(c) !== rule.codeHash) return 'bad';
   return festiveOn(rule, now) ? 'ok' : 'off';
 }
 
