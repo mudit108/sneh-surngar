@@ -124,7 +124,7 @@ html.sheet-open{overflow:hidden}
 .card .body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h3{font-size:1.7rem;color:var(--ink)}
 .card p{color:var(--ink-dim);font-weight:300;font-size:.95rem}
-.stars{display:inline-block;font-size:.95em;line-height:1;letter-spacing:.06em;--w:calc(var(--r) / 5 * 100%);
+.stars{display:inline-block;width:max-content;justify-self:start;font-size:.95em;line-height:1;letter-spacing:.06em;--w:calc(var(--r) / 5 * 100%);
   background:linear-gradient(90deg,#b8862e var(--w),#2b1a1229 var(--w));-webkit-background-clip:text;background-clip:text;color:transparent}
 .stars::before{content:"\2605\2605\2605\2605\2605"}
 .card .rate{display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:400;color:var(--ink-dim)}
