@@ -43,7 +43,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05}
 .rail li span{width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .rail li.on{opacity:1;color:var(--gold-soft)}
 .rail li.on span{box-shadow:0 0 12px 3px #d8bc8a99}
-.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);text-align:center;transition:opacity .4s}
+.cue{position:absolute;z-index:3;left:50%;bottom:22px;transform:translateX(-50%);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);text-align:center;transition:opacity .4s}
 .cue span{display:block;width:1px;height:34px;margin:0 auto 8px;background:linear-gradient(var(--gold),transparent);animation:cue 1.8s infinite}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
