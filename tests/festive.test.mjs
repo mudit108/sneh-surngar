@@ -95,3 +95,10 @@ test('the live festive offer is well formed', () => {
   assert.ok(LIVE_FESTIVE.off > 0 && LIVE_FESTIVE.off < 1);
   assert.ok(new Date(LIVE_FESTIVE.from) < new Date(LIVE_FESTIVE.until));
 });
+
+test('every Christmas pick is a real piece in the shop', async () => {
+  const { DESIGNS } = await import('../js/data.js');
+  const ids = new Set(DESIGNS.map((d) => d.id));
+  assert.ok(LIVE_FESTIVE.picks.length > 0);
+  for (const id of LIVE_FESTIVE.picks) assert.ok(ids.has(id), `${id} is not in DESIGNS`);
+});

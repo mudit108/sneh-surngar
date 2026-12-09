@@ -95,6 +95,9 @@ export const FESTIVE = {
   from: '2026-12-01T00:00:00+05:30',
   until: '2027-01-02T00:00:00+05:30',
   lastDay: '1 Jan',
+  newYear: 2027,
+  // Shop cards that wear a small Christmas pick tag while the offer runs.
+  picks: ['trikon', 'titli', 'teendil', 'aarohi', 'titlibangle', 'chaarjodi'],
 };
 
 // Delivery charge in rupees, waived in Surat and on orders of freeFrom or more after discount.

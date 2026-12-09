@@ -91,6 +91,7 @@ export function initBag({ store, shotFor, onBuild }) {
     if (!p.lines.length) {
       list.innerHTML = `<li class="bag-empty"><p>Your bag is empty.</p>
         <p>Pick a piece from the shop, or build a gift box. Buy 4 pieces and save 40%.</p>
+        ${festiveOn(FESTIVE) ? `<p class="fest-empty">Christmas gifting? Your festive code takes an extra ${pct(FESTIVE.off)} off on top.</p>` : ''}
         <button type="button" class="pill" data-build>Build a gift box</button></li>`;
       sum.hidden = true;
       return;

@@ -1,22 +1,26 @@
 /* Christmas and New Year theme. Only applies while <html class="festive"> (see js/festive.js). */
-:root{--pine:#1f4a36;--pine-deep:#12291f;--berry:#8a1f2e}
+:root{--pine:#1f4a36;--pine-deep:#12291f;--berry:#8a1f2e;
+  --fest-star:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
 
 /* ribbon under the nav */
 .fest-bar{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;justify-content:center;gap:10px;
-  padding:7px 44px 7px 16px;font-size:.78rem;letter-spacing:.03em;color:var(--gold-soft);text-align:center;
+  padding:7px 44px 7px 16px;font-size:.78rem;letter-spacing:.03em;color:var(--gold-soft);text-align:center;overflow:hidden;
   background:linear-gradient(90deg,var(--pine-deep),var(--pine) 30%,var(--berry) 70%,#5a1422);
   box-shadow:inset 0 1px 0 rgba(241,224,192,.35),inset 0 -1px 0 rgba(241,224,192,.25)}
-.fest-bar p{margin:0}
+.fest-bar::after{content:"";position:absolute;inset:0;pointer-events:none;transform:translateX(-100%);
+  background:linear-gradient(100deg,transparent 35%,rgba(255,240,200,.16) 50%,transparent 65%);animation:fest-sheen 7s ease-in-out 2s infinite}
+@keyframes fest-sheen{0%{transform:translateX(-100%)}40%,100%{transform:translateX(100%)}}
+.fest-bar p{margin:0;position:relative}
 .fest-bar b{font-family:var(--serif);font-size:1rem;font-weight:600;font-style:italic;color:#fff4de;margin-right:4px}
 .fest-bar a{color:#fff4de;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;margin-left:4px}
-.fest-star{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--gold);
-  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.fb-short{display:none}
+.fest-star{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--gold);clip-path:var(--fest-star)}
 .fest-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;
-  background:transparent;color:var(--gold-soft);font-size:1.2rem;line-height:1;cursor:pointer}
+  background:transparent;color:var(--gold-soft);font-size:1.2rem;line-height:1;cursor:pointer;z-index:1}
 .fest-x:hover,.fest-x:focus-visible{background:rgba(255,255,255,.12)}
 
-/* fairy lights along the bottom of the nav (below the ribbon when it shows) */
-.festive .nav::after{content:"";position:absolute;left:0;right:0;top:100%;margin-top:-3px;height:6px;pointer-events:none;
+/* fairy lights along the bottom of the nav */
+.festive .nav::after{content:"";position:absolute;left:0;right:0;top:100%;margin-top:-3px;height:6px;pointer-events:none;z-index:1;
   background:
     radial-gradient(circle,#ffe7a8 0 2px,transparent 3px) 0 0/34px 6px repeat-x,
     radial-gradient(circle,#ff9d9d 0 2px,transparent 3px) 17px 0/34px 6px repeat-x;
@@ -29,8 +33,60 @@
 .festive .stage::before{content:"";position:absolute;inset:auto 0 0;height:30%;pointer-events:none;
   background:radial-gradient(70% 100% at 50% 100%,rgba(31,74,54,.35),transparent 70%)}
 
+/* a small gold star before each section label */
+.festive .sec .eyebrow::before,.festive .chap .eyebrow::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.7em;
+  vertical-align:-.08em;background:currentColor;clip-path:var(--fest-star)}
+
+/* faint snowflakes on the ivory sections */
+.festive .paper{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='none' stroke='%237d5c32' stroke-opacity='.09' stroke-width='1.2' stroke-linecap='round'%3E%3Cg transform='translate(40 46)'%3E%3Cpath d='M0-14V14M-12-7L12 7M-12 7L12-7M-3-11L0-8L3-11M-3 11L0 8L3 11'/%3E%3C/g%3E%3Cg transform='translate(132 120) scale(.7)'%3E%3Cpath d='M0-14V14M-12-7L12 7M-12 7L12-7M-3-11L0-8L3-11M-3 11L0 8L3 11'/%3E%3C/g%3E%3C/g%3E%3Ccircle cx='120' cy='30' r='1.6' fill='%237d5c32' fill-opacity='.12'/%3E%3Ccircle cx='60' cy='150' r='1.2' fill='%237d5c32' fill-opacity='.12'/%3E%3C/svg%3E");
+  background-size:180px 180px}
+
+/* baubles hung in the corner of the gift and shop sections */
+.festive #gift,.festive #shop{position:relative}
+.fest-baubles{position:absolute;top:0;right:clamp(14px,6vw,90px);display:flex;align-items:flex-start;gap:16px;pointer-events:none;z-index:1}
+.fest-baubles span{position:relative;display:block;width:28px;height:70px;transform-origin:50% 0;animation:fest-swing 4.5s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -1.4s)}
+.fest-baubles span:nth-child(2){height:108px}
+.fest-baubles span:nth-child(3){height:84px}
+.fest-baubles span::before{content:"";position:absolute;left:50%;top:0;bottom:30px;width:1px;background:linear-gradient(var(--gold),#d8bc8a99)}
+.fest-baubles i{position:absolute;left:0;bottom:0;width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fffc 0 6%,var(--l) 18%,var(--d) 72%);box-shadow:0 8px 16px -6px #0008}
+.fest-baubles i::before{content:"";position:absolute;left:50%;top:-4px;width:8px;height:5px;margin-left:-4px;border-radius:2px 2px 1px 1px;background:linear-gradient(#f1e0c0,#a8864f)}
+@keyframes fest-swing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+
+/* shop cards */
+.fest-tag{position:absolute;top:10px;left:10px;padding:5px 10px 5px 9px;border-radius:999px;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;
+  color:#fff4de;background:linear-gradient(135deg,#a3213a,#6e1f30);box-shadow:0 6px 14px -6px #0009,inset 0 0 0 1px rgba(241,224,192,.35);display:flex;align-items:center;gap:6px}
+.fest-tag::before{content:"";width:8px;height:8px;background:var(--gold-soft);clip-path:var(--fest-star)}
+
+/* gift offers, piece view, bag and help */
+.offers .fest-offer{background:linear-gradient(135deg,rgba(31,74,54,.55),rgba(138,31,46,.4));box-shadow:inset 0 0 0 1px rgba(241,224,192,.4)}
+.fest-pnote{color:var(--burgundy-ink);margin-top:6px}
+.fest-pnote a{text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.fest-empty{color:var(--gold-soft)!important;font-size:.84rem!important}
+.qa .fest-qa{border-color:#6e1f3040;box-shadow:inset 3px 0 0 var(--burgundy)}
+.qa .fest-qa a{color:var(--burgundy-ink);text-decoration:underline;text-underline-offset:2px}
+
+/* footer greeting and New Year countdown */
+.fest-greet{margin:38px auto 0}
+.fg-title{font-family:var(--serif);font-size:clamp(1.4rem,3vw,1.9rem);color:var(--pearl)}
+.fg-title::before{content:"\2726\00a0\00a0\2726\00a0\00a0\2726";display:block;font-size:.7rem;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
+.fg-count{display:inline-block;margin-top:12px;padding:7px 16px;border-radius:999px;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold-soft);background:linear-gradient(135deg,rgba(31,74,54,.5),rgba(110,31,48,.45));box-shadow:inset 0 0 0 1px rgba(241,224,192,.35)}
+
 @media (max-width:760px){
-  .fest-bar{font-size:.7rem;padding:6px 38px 6px 10px}
-  .fest-bar b{display:block;font-size:.9rem}
+  .fest-bar{padding:5px 36px 5px 10px;font-size:.72rem;white-space:nowrap}
+  .fb-long{display:none}
+  .fb-short{display:inline}
+  .fest-star{width:8px;height:8px;margin-right:4px}
+  .fest-x{right:4px;width:26px;height:26px;font-size:1.05rem}
+  .fest-baubles{gap:10px;right:12px}
+  .fest-baubles span{width:20px;height:50px}
+  .fest-baubles span:nth-child(2){height:76px}
+  .fest-baubles span:nth-child(3){height:60px}
+  .fest-baubles span::before{bottom:22px}
+  .fest-baubles i{width:20px;height:20px}
+  .fest-tag{font-size:.52rem;padding:4px 8px;top:8px;left:8px}
 }
-@media (prefers-reduced-motion:reduce){.festive .nav::after{animation:none}}
+@media (prefers-reduced-motion:reduce){
+  .festive .nav::after,.fest-bar::after,.fest-baubles span{animation:none}
+}
